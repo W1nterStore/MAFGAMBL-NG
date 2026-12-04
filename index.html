@@ -50,8 +50,8 @@ button,input{font:inherit;color:inherit}
 .btn.small{padding:6px 12px;font-size:13px;border-radius:6px}
 .btn.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-input[type=text]{background:#000;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;width:100%;min-width:0}
-input[type=text]:focus,textarea:focus{border-color:var(--fg);outline:none}
+input[type=text],input[type=password]{background:#000;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;width:100%;min-width:0}
+input[type=text]:focus,input[type=password]:focus,textarea:focus{border-color:var(--fg);outline:none}
 textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;resize:vertical;font:13px/1.4 var(--mono)}
 
 .login{max-width:520px;margin:5vh auto 0;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:28px}
@@ -207,6 +207,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
         <div class="btns">
           <button class="btn small primary" id="openDep" type="button">Depune</button>
           <button class="btn small" id="openWd" type="button">Retrage</button>
+          <button class="btn small" id="logout" type="button">Ieși</button>
         </div>
       </div>
     </div>
@@ -217,7 +218,8 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
     <p>Intri la masă cu 1M monede virtuale, o singură dată. Câștigi, pierzi, urci în clasament. Numele nu se mai schimbă după ce intri.</p>
     <form class="row" id="loginForm" autocomplete="off">
       <input type="text" id="name" maxlength="20" placeholder="ex: mafia69hz" aria-label="Nume Minecraft" spellcheck="false">
-      <button class="btn primary" type="submit">Intră la masă</button>
+      <input type="password" id="pass" maxlength="64" placeholder="parolă (min. 6 caractere)" aria-label="Parolă" autocomplete="current-password">
+      <button class="btn primary" type="submit">Intră</button><button class="btn" type="button" id="regBtn">Cont nou</button>
     </form>
     <div class="err" id="loginErr" role="alert"></div>
     <div class="fine">Depunerile și retragerile se fac prin /pay pe donutsmp.net și le aprobă manual mafia69hz.</div>
@@ -380,15 +382,26 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
     <textarea id="chatPaste" rows="4" placeholder="Lipește chatul din DonutSMP aici" aria-label="Chat din joc"></textarea>
     <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn primary small" type="button" id="chatCheck">Verifică plățile</button></div>
     <div class="banknote" id="chatOut" role="status"></div>
+    <h4 class="adminh">Dă monede</h4>
+    <div class="bankq"><input id="giftName" type="text" placeholder="nume jucător" aria-label="Nume jucător" autocomplete="off"><input id="giftAmt" type="text" placeholder="sumă: 1m" aria-label="Sumă" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Dă jucătorului</button><button class="btn small" type="button" id="giftAll">Dă tuturor</button></div>
+    <div class="banknote" id="giftOut" role="status"></div>
     <h4 class="adminh">Cereri în așteptare</h4><ul class="banklist" id="adminList"></ul></div>
 </div></div>
 
 <div class="modal" id="confModal" hidden><div class="mc"><h3>Ai dat pay?</h3><p id="confTxt"></p><div class="actions"><button class="btn primary" id="confYes" type="button">Da, am dat pay</button><button class="btn" id="confNo" type="button">Încă nu</button></div></div></div>
 <div class="modal" id="okModal" hidden><div class="mc"><div class="tick">✓</div><h3 id="okTitle">Money add success</h3><p id="okTxt"></p><button class="btn primary" id="okBtn" type="button">Super</button></div></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
 'use strict';
+/* >>> LIPEȘTE AICI configurarea din Firebase (Project settings > Your apps) <<< */
+const FIREBASE_CONFIG={apiKey:"PASTE_API_KEY",authDomain:"PASTE_AUTH_DOMAIN",projectId:"PASTE_PROJECT_ID",storageBucket:"PASTE_STORAGE_BUCKET",messagingSenderId:"PASTE_SENDER_ID",appId:"PASTE_APP_ID"};
+const STAFF='mafia69hz';
+let fb=null, authEmail='';
+try{ if(window.firebase&&!/PASTE/.test(FIREBASE_CONFIG.apiKey)){ firebase.initializeApp(FIREBASE_CONFIG); fb={auth:firebase.auth(),db:firebase.firestore()}; } }catch(e){console.error(e);}
 const KEY='maf-donutsmp-gambling-v1', BANKKEY='maf-donutsmp-bank-deposits-v1', START=1000000;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const rnd=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
@@ -891,19 +904,32 @@ function showGame(){
   [()=>renderWallet(0),renderLedger,renderBoard,renderBank,startLive].forEach(f=>{try{const r=f(); if(r&&r.catch) r.catch(()=>{});}catch(e){console.error(e);}});
 }
 function showLogin(){$('#login').hidden=false;$('#game').hidden=true;$('#who').hidden=true;}
-$('#loginForm').addEventListener('submit',e=>{
-  e.preventDefault(); const n=$('#name').value.replace(/^@/,'').replace(/\s+/g,'').trim(), err=$('#loginErr');
-  if(!/^[A-Za-z0-9_.]{3,16}$/.test(n)){err.textContent='Numele de Minecraft are 3–16 caractere: litere, cifre sau _.';return;}
-  err.textContent=''; const k=n.toLowerCase();
-  try{
-    if(!store.profiles[k]) store.profiles[k]={name:n,balance:START,history:[]};
-    store.current=k; persist(); showGame();
-  }catch(ex){err.textContent='Eroare: '+(ex&&ex.message||ex);
-    try{$('#login').hidden=true;$('#game').hidden=false;$('#who').hidden=false;}catch(_){}}
-});
+async function doAuth(create){
+  const err=$('#loginErr'), n=$('#name').value.replace(/^@/,'').replace(/\s+/g,'').trim(), pw=$('#pass').value;
+  if(!fb){err.textContent='Site-ul nu e conectat încă la Firebase (lipsește configurarea din cod).';return;}
+  if(!/^[A-Za-z0-9_.]{3,16}$/.test(n)){err.textContent='Numele de Minecraft are 3–16 caractere: litere, cifre, _ sau punct.';return;}
+  if(pw.length<6){err.textContent='Parola are minim 6 caractere.';return;}
+  err.textContent=''; const email=n.toLowerCase()+'@maf.local';
+  try{ if(create) await fb.auth.createUserWithEmailAndPassword(email,pw); else await fb.auth.signInWithEmailAndPassword(email,pw); }
+  catch(ex){
+    const c=(ex&&ex.code)||'';
+    err.textContent=c==='auth/email-already-in-use'?'Numele ăsta are deja cont. Apasă „Intră”.'
+      :(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials')?'Nume sau parolă greșită. Dacă n-ai cont, apasă „Cont nou”.'
+      :c==='auth/weak-password'?'Parola e prea slabă (minim 6 caractere).'
+      :c==='auth/too-many-requests'?'Prea multe încercări. Așteaptă puțin.'
+      :'Eroare: '+((ex&&ex.message)||ex);
+  }
+}
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();doAuth(false);});
+$('#regBtn').addEventListener('click',()=>doAuth(true));
 
 /* ---------- live: online, chat, shared standings ---------- */
-const useCap=async n=>{try{return (window.claude&&window.claude.use)?await window.claude.use(n):null;}catch(e){return null;}};
+const useCap=async n=>{
+  if(!fb) return null;
+  if(n==='db') return fb.db;
+  if(n==='user') return {id:async()=>uid,isOwner:async()=>authEmail===STAFF+'@maf.local',can:async()=>true};
+  return null;
+};
 let liveStarted=false, dbx=null, scoresCol=null, lastPushed=null, pushT=null, isOwner=false;
 const safeName=v=>(typeof v==='string'&&/^[A-Za-z0-9_]{1,16}$/.test(v))?v:'Jucător';
 function pushScore(){
@@ -970,10 +996,34 @@ async function startLive(){
       if(Math.random()<0.12){const old=await col.where('ts','<',Date.now()-7*864e5).limit(40).get(); old.docs.forEach(d=>col.doc(d.id).delete().catch(()=>{}));}
     }catch(err){note.textContent='Mesajul nu a fost trimis.';}
   });
+  try{dbx.collection('users').doc(uid).set({name:me().name,k:me().name.toLowerCase()});}catch(e){}
   pushScore(); startDeposits(dbx);
 }
 
-if(store.current&&store.profiles[store.current]) showGame(); else showLogin();
+$('#logout').addEventListener('click',async()=>{try{if(fb) await fb.auth.signOut();}catch(e){} location.reload();});
+async function gift(all){
+  const out=$('#giftOut'), a=parseAmt($('#giftAmt').value), nm=$('#giftName').value.replace(/^@/,'').trim().toLowerCase();
+  if(!fb||!decCol||authEmail!==STAFF+'@maf.local'){out.textContent='Doar staff-ul poate da monede.';return;}
+  if(!Number.isSafeInteger(a)||a<1){out.textContent='Scrie o sumă validă, ex: 1m.';return;}
+  if(!all&&!nm){out.textContent='Scrie numele jucătorului.';return;}
+  try{
+    const snap=all?await fb.db.collection('users').get():await fb.db.collection('users').where('k','==',nm).get();
+    if(snap.empty){out.textContent='Nu am găsit jucători.';return;}
+    await Promise.all(snap.docs.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'gift',amount:a,status:'approved',ts:Date.now(),by:'owner'})));
+    out.textContent='Trimis '+fmt(a)+' la '+snap.size+(snap.size===1?' jucător.':' jucători.');
+  }catch(ex){out.textContent='Eroare: '+((ex&&ex.message)||ex);}
+}
+$('#giftOne').addEventListener('click',()=>gift(false));
+$('#giftAll').addEventListener('click',()=>gift(true));
+if(fb){
+  fb.auth.onAuthStateChanged(u=>{
+    if(!u){showLogin();return;}
+    uid=u.uid; authEmail=u.email||'';
+    const n=authEmail.split('@')[0], k=n.toLowerCase();
+    if(!store.profiles[k]) store.profiles[k]={name:n,balance:START,history:[]};
+    store.current=k; persist(); showGame();
+  });
+}else showLogin();
 })();
 </script>
 
