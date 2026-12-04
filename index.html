@@ -1234,6 +1234,18 @@ function openProfile(){
     const id=mk('div','display:flex;gap:8px;align-items:center;background:#3b1c2e;border-radius:10px;padding:8px;font-size:12px'); id.append(mk('span','color:#e0a9c0','PLAYER ID'),mk('span','flex:1;overflow:hidden;text-overflow:ellipsis;user-select:all',uid||'–'));
     const cp=mk('button','','Copy'); cp.className='btn small'; cp.type='button'; cp.onclick=()=>{try{navigator.clipboard.writeText(uid||'');cp.textContent='✓';}catch(e){}}; id.append(cp);
     box.append(lv,bar,g,id);
+    if(isOwner){
+      const sec=mk('div','margin-top:12px;border-top:1px solid #5c2b44;padding-top:12px');
+      sec.append(mk('b','','🌧 Start a rain (staff)'));
+      const row=mk('div','display:flex;gap:8px;margin:8px 0');
+      const am=mk('input','flex:2;min-width:0'); am.placeholder='coins: 10m'; am.value='10m'; am.setAttribute('aria-label','Rain coins');
+      const mi=mk('input','flex:1;min-width:0'); mi.placeholder='minutes'; mi.value='5'; mi.inputMode='numeric'; mi.setAttribute('aria-label','Rain minutes');
+      row.append(am,mi);
+      const out=mk('div','font-size:12px;color:#ffd166;margin-bottom:8px');
+      const go=mk('button','','Start rain'); go.className='btn primary'; go.type='button';
+      go.onclick=async()=>{go.disabled=true; out.textContent='…'; out.textContent=await rainStart(parseAmt(am.value),parseFloat(mi.value)); go.disabled=false;};
+      sec.append(row,go,out); box.append(sec);
+    }
   });
 }
 let lbBox=null;
@@ -1311,15 +1323,21 @@ async function chatCmd(text){
     }
     if(c==='/rain'){
       if(!isOwner){cNote('Only staff can start a rain.');return;}
-      const a=parseAmt(who||''), mins=Math.min(60,Math.max(1,parseFloat(amt)||5));
-      if(!Number.isSafeInteger(a)||a<1){cNote('Use: /rain amount minutes (example: /rain 10m 5)');return;}
-      const ref=dbx.collection('rain').doc('current'), cur=await ref.get();
-      if(cur.exists&&cur.data().status!=='paid'&&Date.now()<cur.data().endsAt+120000){cNote('A rain is already running.');return;}
-      await ref.set({rid:'r'+Date.now(),pool:a,start:Date.now(),endsAt:Date.now()+mins*60000,status:'open',by:p.name});
-      cNote('Rain started: '+fmt(a)+' for '+mins+' min.'); return;
+      cNote(await rainStart(parseAmt(who||''),parseFloat(amt))); return;
     }
     cNote('Unknown command. Type /help');
   }catch(e){cNote('Command failed: '+((e&&e.code)||e));}
+}
+async function rainStart(a,mins){
+  if(!isOwner) return 'Only staff can start a rain.';
+  mins=Math.min(60,Math.max(1,mins||5));
+  if(!Number.isSafeInteger(a)||a<1) return 'Enter the rain amount, e.g. 10m.';
+  try{
+    const ref=dbx.collection('rain').doc('current'), cur=await ref.get();
+    if(cur.exists&&cur.data().status!=='paid'&&Date.now()<cur.data().endsAt+120000) return 'A rain is already running.';
+    await ref.set({rid:'r'+Date.now(),pool:a,start:Date.now(),endsAt:Date.now()+mins*60000,status:'open',by:me().name});
+    return 'Rain started: '+fmt(a)+' for '+mins+' min.';
+  }catch(e){return 'Could not start the rain: '+((e&&e.code)||'error');}
 }
 /* ---------- RAIN: timed coin pool shared between everyone who joins ---------- */
 let rainCur=null, rainJoins=[], rainBusy=false, rainDb=null, rainWatch='', rainUnsub=null, rainEls={};
