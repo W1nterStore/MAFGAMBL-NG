@@ -387,6 +387,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
         <div class="box"><h2>Recent hands</h2><ul class="list" id="ledger"></ul></div>
         <div class="box"><h2>Leaderboard</h2><ul class="list" id="board"></ul></div>
         <div class="box chat"><h2>Chat</h2>
+          <div id="rainBox"></div>
           <ul class="msgs" id="chatMsgs"></ul>
           <form class="chatform" id="chatForm" autocomplete="off">
             <input type="text" id="chatText" maxlength="200" placeholder="Write a message…" aria-label="Message" disabled>
@@ -1266,6 +1267,7 @@ function showBan(){
 function startSocial(db){
   if(!uid) return;
   db.collection('banned').doc(uid).onSnapshot(d=>{if(d.exists) showBan();},()=>{});
+  try{startRain(db);}catch(e){console.error(e);}
   db.collection('transfers').where('to','==',uid).onSnapshot(snap=>{
     snap.docs.forEach(d=>{
       const r=d.data(); if(r.claimed||!Number.isSafeInteger(r.amount)||r.amount<1) return;
@@ -1284,7 +1286,7 @@ async function findPlayer(raw,col){
 async function chatCmd(text){
   const [cmd,who,amt]=text.trim().split(/\s+/), c=(cmd||'').toLowerCase(), p=me();
   try{
-    if(c==='/help'){cNote('Commands: /pay name amount · staff: /ban name · /unban name');return;}
+    if(c==='/help'){cNote('Commands: /pay name amount · staff: /ban name · /unban name · /rain amount minutes');return;}
     if(c==='/pay'){
       const a=parseAmt(amt||'');
       if(!who||!Number.isSafeInteger(a)||a<1){cNote('Use: /pay name amount (example: /pay Steve 500k)');return;}
@@ -1307,8 +1309,89 @@ async function chatCmd(text){
       else{await dbx.collection('banned').doc(t.id).delete(); cNote(t.name+' is unbanned.');}
       return;
     }
+    if(c==='/rain'){
+      if(!isOwner){cNote('Only staff can start a rain.');return;}
+      const a=parseAmt(who||''), mins=Math.min(60,Math.max(1,parseFloat(amt)||5));
+      if(!Number.isSafeInteger(a)||a<1){cNote('Use: /rain amount minutes (example: /rain 10m 5)');return;}
+      const ref=dbx.collection('rain').doc('current'), cur=await ref.get();
+      if(cur.exists&&cur.data().status!=='paid'&&Date.now()<cur.data().endsAt+120000){cNote('A rain is already running.');return;}
+      await ref.set({rid:'r'+Date.now(),pool:a,start:Date.now(),endsAt:Date.now()+mins*60000,status:'open',by:p.name});
+      cNote('Rain started: '+fmt(a)+' for '+mins+' min.'); return;
+    }
     cNote('Unknown command. Type /help');
   }catch(e){cNote('Command failed: '+((e&&e.code)||e));}
+}
+/* ---------- RAIN: timed coin pool shared between everyone who joins ---------- */
+let rainCur=null, rainJoins=[], rainBusy=false, rainDb=null, rainWatch='', rainUnsub=null, rainEls={};
+function rainBuild(){
+  const box=document.getElementById('rainBox'); if(!box||rainEls.root) return;
+  const css='border:1px solid #f0599c;border-radius:12px;padding:10px;margin:8px 0;background:#3b1c2e;color:#ffe8f1';
+  const root=mk('div',css); rainEls.root=root;
+  const top=mk('div','display:flex;justify-content:space-between;align-items:center;gap:8px');
+  const l=mk('div'); rainEls.pool=mk('div','font-size:20px;font-weight:800;color:#ffd166','🌧 –'); rainEls.state=mk('div','font-size:12px;color:#e0a9c0'); l.append(rainEls.pool,rainEls.state);
+  const r=mk('div','display:flex;gap:6px'); rainEls.join=mk('button','','Join'); rainEls.join.className='btn small primary'; rainEls.join.type='button';
+  rainEls.tip=mk('button','','Tip'); rainEls.tip.className='btn small'; rainEls.tip.type='button'; r.append(rainEls.join,rainEls.tip); top.append(l,r);
+  rainEls.info=mk('div','display:flex;justify-content:space-between;font-size:12px;margin-top:8px;color:#ffe8f1');
+  root.append(top,rainEls.info); box.append(root);
+  rainEls.join.onclick=rainJoin; rainEls.tip.onclick=rainTip;
+}
+function rainOpen(){return !!rainCur&&rainCur.status==='open'&&Date.now()<rainCur.endsAt;}
+function drawRain(){
+  rainBuild(); if(!rainEls.root) return;
+  const c=rainCur, n=rainJoins.length, joined=rainJoins.some(j=>j.id===uid);
+  if(!c){rainEls.pool.textContent='🌧 No rain yet'; rainEls.state.textContent='Staff start a rain with /rain'; rainEls.info.textContent=''; rainEls.join.hidden=rainEls.tip.hidden=true; return;}
+  const open=rainOpen(), left=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));
+  rainEls.pool.textContent='🌧 '+fmt(c.pool); rainEls.join.hidden=rainEls.tip.hidden=!open;
+  rainEls.state.textContent=open?'Raining · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left':(c.status==='paid'?'Rain finished':'Rain ending…');
+  rainEls.info.textContent=''; rainEls.info.append(mk('span','',n+' joined'),mk('span','',c.status==='paid'?(c.share?'Paid '+fmt(c.share)+' each':'No one joined'):'Share about '+fmt(Math.floor(c.pool/Math.max(1,n)))));
+  rainEls.join.disabled=joined; rainEls.join.textContent=joined?'Joined ✓':'Join';
+}
+function rainWatchJoins(){
+  if(!rainCur||rainCur.rid===rainWatch) return; rainWatch=rainCur.rid; if(rainUnsub) rainUnsub(); rainJoins=[];
+  rainUnsub=rainDb.collection('rain').doc('current').collection('joins').where('rid','==',rainWatch).onSnapshot(sn=>{rainJoins=sn.docs.map(d=>Object.assign({id:d.id},d.data()));drawRain();},()=>{});
+}
+async function rainJoin(){
+  if(!rainOpen()||!uid) return;
+  try{await rainDb.collection('rain').doc('current').collection('joins').doc(uid).set({rid:rainCur.rid,name:me().name,ts:Date.now()}); cNote('You joined the rain.');}
+  catch(e){cNote('Could not join: '+((e&&e.code)||'error'));}
+}
+function rainTip(){
+  if(!rainOpen()) return; const p=me();
+  modal('Tip the rain',box=>{
+    const inp=mk('input','width:100%;margin-bottom:10px'); inp.placeholder='amount: 100k'; inp.setAttribute('aria-label','Tip amount');
+    const msg=mk('div','font-size:12px;color:#e0a9c0;margin-bottom:8px','Your coins are added to the rain pool.');
+    const go=mk('button','','Send tip'); go.className='btn primary'; go.type='button';
+    go.onclick=async()=>{
+      const a=parseAmt(inp.value);
+      if(!Number.isSafeInteger(a)||a<1){msg.textContent='Enter an amount, e.g. 100k.';return;}
+      if((p.wagerLeft||0)>0){msg.textContent='Wager '+fmt(p.wagerLeft)+' more coins before sending coins.';return;}
+      if(a>p.balance){msg.textContent='Not enough coins.';return;}
+      if(busy){msg.textContent='Finish the current round first.';return;}
+      p.balance-=a; persist(); renderWallet(-1);
+      try{const ref=rainDb.collection('rain').doc('current');
+        await rainDb.runTransaction(async tx=>{const x=await tx.get(ref); const r=x.data(); if(!r||r.status!=='open'||Date.now()>=r.endsAt) throw new Error('closed'); tx.update(ref,{pool:r.pool+a});});
+        logHand('Sent',-a); cNote('You tipped '+fmt(a)+' to the rain.'); go.closest('div[style*="fixed"]').remove();
+      }catch(e){p.balance+=a; persist(); renderWallet(1); msg.textContent='Tip failed: '+((e&&e.code)||e.message||'error');}
+    };
+    box.append(inp,msg,go);
+  });
+}
+async function rainFinalize(){
+  if(!isOwner||rainBusy||!rainCur||rainCur.status!=='open'||Date.now()<rainCur.endsAt||!decCol) return;
+  rainBusy=true; const ref=rainDb.collection('rain').doc('current');
+  try{
+    const js=(await ref.collection('joins').where('rid','==',rainCur.rid).get()).docs;
+    const pool=await rainDb.runTransaction(async tx=>{const x=await tx.get(ref); const r=x.data(); if(!r||r.status!=='open') throw new Error('done'); tx.update(ref,{status:'paying'}); return r.pool;});
+    const n=js.length, share=n?Math.floor(pool/n):0;
+    if(share>=1) await Promise.all(js.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'gift',amount:share,status:'approved',ts:Date.now(),by:'rain'})));
+    await ref.update({status:'paid',share:share,n:n});
+  }catch(e){}
+  rainBusy=false;
+}
+function startRain(db){
+  rainDb=db; rainBuild(); drawRain();
+  db.collection('rain').doc('current').onSnapshot(d=>{rainCur=d.exists?d.data():null; rainWatchJoins(); drawRain(); rainFinalize();},err=>{if(rainEls.state) rainEls.state.textContent='Rain blocked: '+((err&&err.code)||'error')+' (publish the Firestore rules)';});
+  setInterval(()=>{drawRain();rainFinalize();},1000);
 }
 /* ---------- promo codes ---------- */
 const cdOf=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,24);
@@ -1462,15 +1545,15 @@ async function startLive(){
   const presCol=dbx.collection('presence'); let presRows=[];
   const beat=()=>{if(uid&&me()) presCol.doc(uid).set({name:me().name,ts:Date.now()}).catch(()=>{});};
   const drawPres=()=>{
-    const cut=Date.now()-90000, seen=new Map();
+    const cut=Date.now()-150000, seen=new Map();
     presRows.filter(r=>r.ts>cut&&r.name).forEach(r=>seen.set(r.id,{name:safeName(r.name),me:r.id===uid}));
     const list=[...seen.values()]; if(!list.length&&me()) list.push({name:me().name,me:true});
-    $('#onlineN').textContent=list.length;
+    $('#onlineN').textContent=list.length; const lbl=$('#online').children[2]; if(lbl) lbl.textContent=list.length===1?'player online':'players online';
     const pl=$('#plist'); pl.innerHTML='';
     list.forEach(x=>{const d=document.createElement('span');d.textContent=x.name+(x.me?' (you)':'');pl.append(d);});
   };
-  beat(); setInterval(beat,30000); setInterval(drawPres,15000);
-  presCol.orderBy('ts','desc').limit(100).onSnapshot(snap=>{presRows=snap.docs.map(d=>Object.assign({id:d.id},d.data()));drawPres();},err=>{console.error('presence',err);});
+  beat(); setInterval(beat,20000); setInterval(drawPres,10000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) beat();});
+  presCol.orderBy('ts','desc').limit(100).onSnapshot(snap=>{presRows=snap.docs.map(d=>Object.assign({id:d.id},d.data()));drawPres();},err=>{console.error('presence',err);const pl=$('#plist');pl.textContent='Online list blocked: '+((err&&err.code)||'error')+' (publish the Firestore rules)';});
   window.addEventListener('pagehide',()=>{try{if(uid) presCol.doc(uid).delete();}catch(e){}});
   let loadT=setTimeout(()=>{note.textContent='Cannot reach the chat right now.';},10000);
   col.orderBy('ts','desc').limit(60).onSnapshot(snap=>{
