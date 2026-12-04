@@ -1372,4 +1372,67 @@ if(fb){
 </script>
 
 
+
+<style id="donutXmas">
+:root{--bg:#1a0b12;--panel:#2a1420;--panel2:#3b1c2e;--line:#5c2b44;--line2:#d9468a;--soft:#ffe8f1;--muted:#e0a9c0;--red:#e0283b;--blue:#f0599c}
+body{background:radial-gradient(1200px 600px at 50% -10%,#4a1d36 0,#1a0b12 70%) fixed,#1a0b12}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:50;pointer-events:none;
+  background:repeating-linear-gradient(45deg,#e0283b 0 12px,#fff 12px 24px,#1f9d55 24px 36px,#fff 36px 48px)}
+.gcard{border:1px solid #f0599c55;box-shadow:0 6px 18px #0006}
+.gcard:hover{box-shadow:0 0 0 2px #f0599c,0 10px 26px #f0599c33}
+.btn.primary{background:linear-gradient(180deg,#f472b6,#d9468a);border-color:#ffb3d6;color:#fff}
+.logo,h1{text-shadow:0 0 14px #f0599c66}
+#xmasFx{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+#musicBtn{position:fixed;right:14px;bottom:14px;z-index:60;border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer;
+  background:#3b1c2e;color:#ffe8f1;border:2px solid #f0599c;box-shadow:0 4px 14px #0008}
+#musicBtn.on{background:#1f9d55;border-color:#9af0be}
+@media (prefers-reduced-motion:reduce){#xmasFx{display:none}}
+</style>
+<canvas id="xmasFx" aria-hidden="true"></canvas>
+<button id="musicBtn" type="button" aria-pressed="false">🎵 Music off</button>
+<script>
+/* ---- Christmas + donut falling effect ---- */
+(function(){
+  const cv=document.getElementById('xmasFx'), c=cv.getContext('2d'); let W,H;
+  const fit=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;}; fit(); addEventListener('resize',fit);
+  const P=Array.from({length:70},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1.5+Math.random()*3,v:.4+Math.random()*1.1,d:Math.random()*6,donut:Math.random()<.12}));
+  (function loop(){
+    c.clearRect(0,0,W,H);
+    for(const p of P){
+      p.y+=p.v; p.d+=.02; p.x+=Math.sin(p.d)*.6;
+      if(p.y>H+20){p.y=-20;p.x=Math.random()*W;}
+      if(p.donut){c.font='20px serif';c.fillText('🍩',p.x,p.y);}
+      else{c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fillStyle='rgba(255,255,255,.85)';c.fill();}
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+/* ---- Music: Jingle Bells (public domain), generated in the browser ---- */
+(function(){
+  const btn=document.getElementById('musicBtn');
+  const F={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
+  const S=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
+           ['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
+  let ctx=null,on=false,i=0,t=null,master=null;
+  function note(f,d){
+    const o=ctx.createOscillator(),g=ctx.createGain(),n=ctx.currentTime;
+    o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(master);
+    g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.5,n+.02);g.gain.exponentialRampToValueAtTime(.001,n+d);
+    o.start(n);o.stop(n+d+.05);
+  }
+  function step(){
+    if(!on) return; const [k,b]=S[i], d=b*.38; note(F[k],d*.95);
+    i=(i+1)%S.length; t=setTimeout(step,d*1000+(i===0?900:0));
+  }
+  btn.addEventListener('click',()=>{
+    try{
+      if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.12;master.connect(ctx.destination);}
+      if(ctx.state==='suspended') ctx.resume();
+    }catch(e){btn.textContent='🎵 Not supported';return;}
+    on=!on; btn.classList.toggle('on',on); btn.setAttribute('aria-pressed',on);
+    btn.textContent=on?'🎵 Music on':'🎵 Music off';
+    clearTimeout(t); if(on){i=0;step();}
+  });
+})();
+</script>
 </body></html>
