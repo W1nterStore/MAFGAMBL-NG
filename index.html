@@ -241,7 +241,15 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
   <section id="game" hidden>
     <div class="broke" id="broke"><span>You're out of coins. You can deposit more from the top corner.</span><button class="btn small primary" type="button" onclick="document.getElementById('openDep').click()">Deposit</button></div>
     <div class="main">
-      <div class="table">
+      <div class="table inlobby">
+        <div id="lobby">
+          <div class="lobhead"><h2>Games</h2>
+            <div class="lobfil" id="lobFil"><button class="on" data-c="all" type="button">All</button><button data-c="instant" type="button">Instant</button><button data-c="cards" type="button">Cards</button><button data-c="mult" type="button">Multiplier</button></div>
+            <input type="text" id="lobSearch" placeholder="Search games" aria-label="Search games" autocomplete="off">
+          </div>
+          <div class="ggrid" id="ggrid"></div>
+        </div>
+        <div class="backrow"><button class="btn small" id="backLobby" type="button">← All games</button></div>
         <div class="tabs" id="tabs" role="tablist">
           <button class="tab" role="tab" data-g="slots" aria-selected="true">Slots</button>
           <button class="tab" role="tab" data-g="coin" aria-selected="false">Coinflip</button>
@@ -474,6 +482,24 @@ input[type=text],input[type=password],textarea{background:#050a1a;border-color:v
 .dnbg .dn{opacity:.55}
 .dn.mini{position:relative;flex:none;transform:scale(.42);margin:-26px -28px -26px -26px;opacity:1}
 @media(max-width:700px){.dnbg .dn:nth-child(n+4){display:none}}
+.tabs{display:none}
+.table.inlobby>:not(#lobby){display:none!important}
+.table:not(.inlobby)>#lobby{display:none}
+.lobhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.lobhead h2{font-family:var(--display);font-weight:400;font-size:34px;letter-spacing:.05em;margin:0 auto 0 0}
+.lobfil{display:flex;gap:4px;background:#050a1a;border:1px solid var(--line2);border-radius:10px;padding:4px}
+.lobfil button{background:none;border:0;border-radius:7px;padding:7px 12px;font-weight:700;color:var(--muted);cursor:pointer}
+.lobfil button.on{background:var(--blue);color:#fff}
+.lobhead input{width:190px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.gcard{position:relative;height:170px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:var(--g);cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12px;text-align:center;overflow:hidden;color:#fff;transition:transform .15s,box-shadow .15s}
+.gcard:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(47,123,255,.4);border-color:#fff}
+.gcard::before{content:"";position:absolute;top:0;left:8%;right:8%;height:8px;background:#fff;border-radius:0 0 10px 10px;opacity:.9}
+.gcard .gi{position:absolute;top:26px;left:0;right:0;font-size:58px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.gcard b{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.04em;line-height:1}
+.gcard small{font-size:12px;color:#dbe6ff;margin-top:3px}
+.gcard[hidden]{display:none}
+.backrow{margin-bottom:12px}
 .codebox{display:flex;gap:6px;align-items:center;flex:0 1 300px;min-width:0}
 .codebox[hidden]{display:none!important}
 .codebox input{text-transform:uppercase;font-family:var(--mono);font-weight:700}
@@ -581,7 +607,7 @@ $('#tabs').addEventListener('click',e=>{
 });
 
 /* ---------- SLOTS ---------- */
-const SYM=[{id:'donut',w:30,m:5,l:'Donut'},{id:'coin',w:24,m:8,l:'Coin'},{id:'bar',w:18,m:15,l:'BAR'},{id:'diamond',w:14,m:30,l:'Diamond'},{id:'clover',w:10,m:60,l:'Clover'},{id:'seven',w:4,m:150,l:'Seven'}];
+const SYM=[{id:'donut',w:30,m:3,l:'Donut'},{id:'coin',w:24,m:5,l:'Coin'},{id:'bar',w:18,m:10,l:'BAR'},{id:'diamond',w:14,m:15,l:'Diamond'},{id:'clover',w:10,m:20,l:'Clover'},{id:'seven',w:4,m:25,l:'Seven'}];
 const SVG={
   donut:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#111"/><circle cx="24" cy="24" r="6.5" fill="#f2f2f2"/><g fill="#f2f2f2"><rect x="12" y="15" width="5" height="2" rx="1" transform="rotate(25 14 16)"/><rect x="30" y="12" width="5" height="2" rx="1" transform="rotate(-30 32 13)"/><rect x="33" y="28" width="5" height="2" rx="1" transform="rotate(60 35 29)"/><rect x="14" y="32" width="5" height="2" rx="1" transform="rotate(-50 16 33)"/><rect x="22" y="34" width="5" height="2" rx="1"/></g></svg>',
   coin:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#111"/><circle cx="24" cy="24" r="14" fill="none" stroke="#f2f2f2" stroke-width="1.5"/><text x="24" y="31" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#f2f2f2">$</text></svg>',
@@ -1070,6 +1096,28 @@ async function checkChat(){
   $('#chatCheck').disabled=false;
 }
 $('#chatCheck').addEventListener('click',checkChat);
+/* ---------- games lobby ---------- */
+const GAMES=[
+ {g:'slots',n:'Slots',s:'Up to 25×',i:'🎰',c:'instant',bg:'#7a0f1c,#e11d2e'},
+ {g:'coin',n:'Coinflip',s:'1.90× payout',i:'🪙',c:'instant',bg:'#0b2a7a,#2f7bff'},
+ {g:'crash',n:'Crash',s:'Cash out in time',i:'🚀',c:'mult',bg:'#e11d2e,#1a0a10'},
+ {g:'bj',n:'Blackjack',s:'Pays 3:2',i:'🂡',c:'cards',bg:'#0a1b52,#2f7bff'},
+ {g:'roulette',n:'Roulette',s:'Up to 36×',i:'🎡',c:'instant',bg:'#9d0f1c,#050a1a'},
+ {g:'dice',n:'Dice',s:'Pick your odds',i:'🎲',c:'instant',bg:'#2f7bff,#0b1630'},
+ {g:'limbo',n:'Limbo',s:'Up to 1000×',i:'🌠',c:'mult instant',bg:'#1d4ed8,#050a1a'},
+ {g:'mines',n:'Mines',s:'Avoid the bombs',i:'💣',c:'mult',bg:'#1b2c5a,#e11d2e'},
+ {g:'hilo',n:'Hi-Lo',s:'Higher or lower',i:'🃏',c:'cards mult',bg:'#e11d2e,#1d4ed8'}];
+const lobCat={v:'all',q:''}, tbl=$('.table');
+GAMES.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='gcard';b.dataset.g=x.g;b.dataset.c=x.c;b.dataset.n=x.n.toLowerCase();
+  b.style.setProperty('--g','linear-gradient(160deg,'+x.bg+')');
+  const i=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small');i.className='gi';i.textContent=x.i;n.textContent=x.n;m.textContent=x.s;b.append(i,n,m);
+  b.onclick=()=>{tbl.classList.remove('inlobby');const t=document.querySelector('.tab[data-g="'+x.g+'"]');if(t) t.click();};
+  $('#ggrid').append(b);});
+function lobFilter(){$$('#ggrid .gcard').forEach(c=>{c.hidden=!((lobCat.v==='all'||c.dataset.c.split(' ').includes(lobCat.v))&&c.dataset.n.includes(lobCat.q));});}
+$('#lobFil').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b) return;$$('#lobFil button').forEach(x=>x.classList.toggle('on',x===b));lobCat.v=b.dataset.c;lobFilter();});
+$('#lobSearch').addEventListener('input',e=>{lobCat.q=e.target.value.trim().toLowerCase();lobFilter();});
+$('#backLobby').addEventListener('click',()=>{if(busy) return;tbl.classList.add('inlobby');});
+
 /* ---------- promo codes ---------- */
 const cdOf=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,24);
 $('#codeForm').addEventListener('submit',async e=>{
