@@ -1164,11 +1164,39 @@ $('#plGo').addEventListener('click',()=>{
   payout(back,bet,'Plinko',plMsg,'Landed on '+m+'×. '+(back>bet?'You won +'+fmt(back-bet):back===bet?'Bet returned.':'You lost −'+fmt(bet-back)));
 });
 
+/* ---------- human check (shown before a promo code is redeemed) ---------- */
+function humanCheck(){
+  return new Promise(res=>{
+    const POOL=['🍩','🎄','🎁','⭐','🔔','🍪','❄️','🦌','🧦','🍬'];
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:200;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px';
+    const box=document.createElement('div');
+    box.style.cssText='background:#2a1420;border:2px solid #f0599c;border-radius:14px;padding:20px;max-width:340px;width:100%;text-align:center;color:#ffe8f1;font-family:inherit';
+    ov.append(box); document.body.append(ov);
+    let shown=0, tries=0;
+    const done=v=>{ov.remove();res(v);};
+    function draw(){
+      const target=POOL[Math.floor(Math.random()*POOL.length)];
+      const opts=POOL.filter(x=>x!==target).sort(()=>Math.random()-.5).slice(0,5).concat(target).sort(()=>Math.random()-.5);
+      box.innerHTML=''; shown=Date.now();
+      const h=document.createElement('h3'); h.textContent='Are you human?'; h.style.margin='0 0 6px';
+      const p=document.createElement('p'); p.style.margin='0 0 12px'; p.textContent='Tap this one to continue: '+target;
+      const g=document.createElement('div'); g.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px';
+      opts.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.className='btn';b.style.fontSize='28px';
+        b.onclick=()=>{ if(Date.now()-shown<500) return; if(e===target) done(true); else if(++tries>=3) done(false); else draw(); };
+        g.append(b);});
+      const c=document.createElement('button'); c.type='button'; c.className='btn small'; c.textContent='Cancel'; c.onclick=()=>done(false);
+      box.append(h,p,g,c);
+    }
+    draw();
+  });
+}
 /* ---------- promo codes ---------- */
 const cdOf=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,24);
 $('#codeForm').addEventListener('submit',async e=>{
   e.preventDefault(); const m=$('#codeMsg'), code=cdOf($('#codeIn').value);
   if(!code){m.textContent='Enter a code.';return;} if(!fb||!uid){m.textContent='Not connected.';return;}
+  if(!(await humanCheck())){m.textContent='Verification cancelled. Try again.';return;}
   const ref=fb.db.collection('codes').doc(code), rr=ref.collection('redeemed').doc(uid);
   try{
     const amt=await fb.db.runTransaction(async tx=>{
