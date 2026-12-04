@@ -209,31 +209,31 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
     <div class="acct" id="who" hidden>
       <div class="nm"><span id="pname"></span></div>
       <div class="row">
-        <div><div class="lbl">Monede virtuale</div><div class="bal" id="bal">0</div></div>
+        <div><div class="lbl">Virtual coins</div><div class="bal" id="bal">0</div></div>
         <div class="btns">
-          <button class="btn small primary" id="openDep" type="button">Depune</button>
-          <button class="btn small" id="openWd" type="button">Retrage</button>
-          <button class="btn small" id="openStaff" type="button" hidden>Panou <b class="badge zero" id="staffBadge">0</b></button>
-          <button class="btn small" id="logout" type="button">Ieși</button>
+          <button class="btn small primary" id="openDep" type="button">Deposit</button>
+          <button class="btn small" id="openWd" type="button">Withdraw</button>
+          <button class="btn small" id="openStaff" type="button" hidden>Panel <b class="badge zero" id="staffBadge">0</b></button>
+          <button class="btn small" id="logout" type="button">Log out</button>
         </div>
       </div>
     </div>
   </header>
 
   <section class="login" id="login">
-    <h1>Pune numele tău de Minecraft</h1>
-    <p>Intri la masă cu 1M monede virtuale, o singură dată. Câștigi, pierzi, urci în clasament. Numele nu se mai schimbă după ce intri.</p>
+    <h1>Enter your Minecraft name</h1>
+    <p>You sit down with 1M virtual coins, once. Win, lose, climb the leaderboard. Your name can't be changed after you join.</p>
     <form class="row" id="loginForm" autocomplete="off">
-      <input type="text" id="name" maxlength="20" placeholder="ex: mafia69hz" aria-label="Nume Minecraft" spellcheck="false">
-      <input type="password" id="pass" maxlength="64" placeholder="parolă (min. 6 caractere)" aria-label="Parolă" autocomplete="current-password">
-      <button class="btn primary" type="submit">Intră</button><button class="btn" type="button" id="regBtn">Cont nou</button>
+      <input type="text" id="name" maxlength="20" placeholder="ex: mafia69hz" aria-label="Minecraft name" spellcheck="false">
+      <input type="password" id="pass" maxlength="64" placeholder="password (min. 6 characters)" aria-label="Password" autocomplete="current-password">
+      <button class="btn primary" type="submit">Log in</button><button class="btn" type="button" id="regBtn">New account</button>
     </form>
     <div class="err" id="loginErr" role="alert"></div>
-    <div class="fine">Depunerile și retragerile se fac prin /pay pe donutsmp.net și le aprobă manual mafia69hz.</div>
+    <div class="fine">Deposits and withdrawals are done with /pay on donutsmp.net and approved manually by mafia69hz.</div>
   </section>
 
   <section id="game" hidden>
-    <div class="broke" id="broke"><span>Ai rămas fără monede. Poți depune mai multe din colțul de sus.</span><button class="btn small primary" type="button" onclick="document.getElementById('openDep').click()">Depune</button></div>
+    <div class="broke" id="broke"><span>You're out of coins. You can deposit more from the top corner.</span><button class="btn small primary" type="button" onclick="document.getElementById('openDep').click()">Deposit</button></div>
     <div class="main">
       <div class="table">
         <div class="tabs" id="tabs" role="tablist">
@@ -241,8 +241,8 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           <button class="tab" role="tab" data-g="coin" aria-selected="false">Coinflip</button>
           <button class="tab" role="tab" data-g="crash" aria-selected="false">Crash</button>
           <button class="tab" role="tab" data-g="bj" aria-selected="false">Blackjack</button>
-          <button class="tab" role="tab" data-g="roulette" aria-selected="false">Ruletă</button>
-          <button class="tab" role="tab" data-g="dice" aria-selected="false">Zaruri</button>
+          <button class="tab" role="tab" data-g="roulette" aria-selected="false">Roulette</button>
+          <button class="tab" role="tab" data-g="dice" aria-selected="false">Dice</button>
         </div>
 
         <div class="betbar" id="betbar">
@@ -258,155 +258,155 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 
         <div class="stage" data-game="slots">
           <div class="reels" id="reels"><div class="reel"></div><div class="reel"></div><div class="reel"></div></div>
-          <div class="msg" id="slotsMsg">Trei la fel plătesc cât scrie mai jos. Două la fel îți returnează pariul.</div>
-          <div class="actions"><button class="btn primary" id="spin" type="button">Învârte</button></div>
+          <div class="msg" id="slotsMsg">Three of a kind pays as shown below. Two of a kind returns your bet.</div>
+          <div class="actions"><button class="btn primary" id="spin" type="button">Spin</button></div>
           <div class="pay" id="pay"></div>
         </div>
 
         <div class="stage" data-game="coin" hidden>
-          <div class="coinwrap"><div class="coin" id="coin"><div class="face">CAP</div><div class="face back">PAJURĂ</div></div></div>
+          <div class="coinwrap"><div class="coin" id="coin"><div class="face">HEADS</div><div class="face back">TAILS</div></div></div>
           <div class="sides" id="sides">
-            <button class="btn on" data-s="0" type="button">Cap</button>
-            <button class="btn" data-s="1" type="button">Pajură</button>
+            <button class="btn on" data-s="0" type="button">Heads</button>
+            <button class="btn" data-s="1" type="button">Tails</button>
           </div>
-          <div class="msg" id="coinMsg">Alege o parte. Câștigul plătește 1.96×.</div>
-          <div class="actions"><button class="btn primary" id="flip" type="button">Aruncă moneda</button></div>
+          <div class="msg" id="coinMsg">Pick a side. A win pays 1.96×.</div>
+          <div class="actions"><button class="btn primary" id="flip" type="button">Flip coin</button></div>
         </div>
 
         <div class="stage" data-game="crash" hidden>
           <div class="crashbox"><canvas id="cv" width="640" height="250"></canvas><div class="mult" id="mult">1.00×</div></div>
           <div class="hist" id="chist"></div>
-          <div class="msg" id="crashMsg">Pariezi, multiplicatorul urcă. Retrage înainte să crape.</div>
+          <div class="msg" id="crashMsg">Place a bet, the multiplier climbs. Cash out before it crashes.</div>
           <div class="actions">
-            <button class="btn primary" id="crStart" type="button">Începe runda</button>
-            <button class="btn danger" id="crCash" type="button" disabled>Retrage</button>
+            <button class="btn primary" id="crStart" type="button">Start round</button>
+            <button class="btn danger" id="crCash" type="button" disabled>Cash out</button>
           </div>
-          <label class="auto">Retragere automată la <input type="text" id="auto" placeholder="2.00" inputmode="decimal">×</label>
+          <label class="auto">Auto cash out at <input type="text" id="auto" placeholder="2.00" inputmode="decimal">×</label>
         </div>
 
         <div class="stage" data-game="bj" hidden>
           <div class="hand"><div class="who2">Dealer <span class="total" id="dTot"></span></div><div class="cards" id="dCards"></div></div>
           <div class="hand"><div class="who2">Tu <span class="total" id="pTot"></span></div><div class="cards" id="pCards"></div></div>
-          <div class="msg" id="bjMsg">Blackjack plătește 3:2. Dealerul stă la 17.</div>
+          <div class="msg" id="bjMsg">Blackjack pays 3:2. Dealer stands on 17.</div>
           <div class="actions">
-            <button class="btn primary" id="bjDeal" type="button">Împarte</button>
+            <button class="btn primary" id="bjDeal" type="button">Deal</button>
             <button class="btn" id="bjHit" type="button" disabled>Carte</button>
             <button class="btn" id="bjStand" type="button" disabled>Stai</button>
-            <button class="btn" id="bjDouble" type="button" disabled>Dublează</button>
+            <button class="btn" id="bjDouble" type="button" disabled>Double</button>
           </div>
         </div>
 
         <div class="stage" data-game="roulette" hidden>
           <div class="wheelwrap"><div class="pointer"></div><svg id="wheel" viewBox="0 0 300 300" aria-label="Roata ruletei"></svg></div>
-          <div class="rrow"><span class="lbl">Ultimul număr</span><div class="rball green" id="rBall">0</div></div>
+          <div class="rrow"><span class="lbl">Last number</span><div class="rball green" id="rBall">0</div></div>
           <div class="rbets" id="rBets">
-            <button class="btn small on" data-b="red" type="button">Roșu 2×</button>
-            <button class="btn small" data-b="black" type="button">Negru 2×</button>
-            <button class="btn small" data-b="even" type="button">Par 2×</button>
-            <button class="btn small" data-b="odd" type="button">Impar 2×</button>
+            <button class="btn small on" data-b="red" type="button">Red 2×</button>
+            <button class="btn small" data-b="black" type="button">Black 2×</button>
+            <button class="btn small" data-b="even" type="button">Even 2×</button>
+            <button class="btn small" data-b="odd" type="button">Odd 2×</button>
             <button class="btn small" data-b="low" type="button">1-18 2×</button>
             <button class="btn small" data-b="high" type="button">19-36 2×</button>
-            <button class="btn small" data-b="num" type="button">Număr 36×</button>
+            <button class="btn small" data-b="num" type="button">Number 36×</button>
           </div>
-          <label class="auto">Numărul tău (0-36) <input type="text" id="rNum" inputmode="numeric" placeholder="17"></label>
-          <div class="msg" id="rMsg">Alege un pariu. Zero (verde) pierde toate pariurile în afară de număr.</div>
-          <div class="actions"><button class="btn primary" id="rSpin" type="button">Învârte ruleta</button></div>
+          <label class="auto">Your number (0-36) <input type="text" id="rNum" inputmode="numeric" placeholder="17"></label>
+          <div class="msg" id="rMsg">Choose a bet. Zero (green) loses every bet except a number.</div>
+          <div class="actions"><button class="btn primary" id="rSpin" type="button">Spin roulette</button></div>
         </div>
 
         <div class="stage" data-game="dice" hidden>
           <div class="dnum mono" id="dRoll">0.00</div>
           <div class="dtrack"><div class="dwin" id="dWin" style="width:50%"></div><div class="dmark" id="dMark"></div></div>
           <div class="dscale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
-          <label class="auto">Câștigi dacă iese sub <input type="text" id="dT" value="50" inputmode="decimal"></label>
-          <div class="pay" id="dInfo">Câștig la sub 50 · 1.96×</div>
-          <div class="msg" id="dMsg">Alege o țintă între 2 și 95. Cu cât e mai mică, cu atât plătește mai mult.</div>
-          <div class="actions"><button class="btn primary" id="dGo" type="button">Aruncă zarul</button></div>
+          <label class="auto">You win if the roll is under <input type="text" id="dT" value="50" inputmode="decimal"></label>
+          <div class="pay" id="dInfo">Win under 50 · 1.96×</div>
+          <div class="msg" id="dMsg">Pick a target between 2 and 95. The lower it is, the more it pays.</div>
+          <div class="actions"><button class="btn primary" id="dGo" type="button">Roll dice</button></div>
         </div>
       </div>
 
       <aside class="side">
-        <div class="box"><h2>Ultimele mâini</h2><ul class="list" id="ledger"></ul></div>
-        <div class="box"><h2>Clasament</h2><ul class="list" id="board"></ul></div>
+        <div class="box"><h2>Recent hands</h2><ul class="list" id="ledger"></ul></div>
+        <div class="box"><h2>Leaderboard</h2><ul class="list" id="board"></ul></div>
         <div class="box chat"><h2>Chat</h2>
           <ul class="msgs" id="chatMsgs"></ul>
           <form class="chatform" id="chatForm" autocomplete="off">
-            <input type="text" id="chatText" maxlength="200" placeholder="Scrie un mesaj…" aria-label="Mesaj" disabled>
-            <button class="btn small primary" type="submit" id="chatSend" disabled>Trimite</button>
+            <input type="text" id="chatText" maxlength="200" placeholder="Write a message…" aria-label="Message" disabled>
+            <button class="btn small primary" type="submit" id="chatSend" disabled>Send</button>
           </form>
-          <div class="fine" id="chatNote">Se conectează…</div>
+          <div class="fine" id="chatNote">Connecting…</div>
         </div>
       </aside>
     </div>
   </section>
 
   <footer class="foot">
-    <div class="online" id="online"><span class="dot"></span><b id="onlineN">1</b><span>jucători online</span><span class="plist" id="plist"></span></div>
-    <div>Depunerile și retragerile se aprobă manual de mafia69hz.</div>
+    <div class="online" id="online"><span class="dot"></span><b id="onlineN">1</b><span>players online</span><span class="plist" id="plist"></span></div>
+    <div>Deposits and withdrawals are approved manually by mafia69hz.</div>
   </footer>
 </div>
 
 <div class="modal" id="bankModal" hidden><div class="mc wide" role="dialog" aria-label="MAF Bank">
-  <button class="x" id="bankClose" type="button" aria-label="Închide">×</button>
+  <button class="x" id="bankClose" type="button" aria-label="Close">×</button>
   <h3>MAF Bank</h3>
-  <div class="seg" id="bankTabs"><button class="on" data-p="dep" type="button">Depunere</button><button data-p="wd" type="button">Retragere</button></div>
+  <div class="seg" id="bankTabs"><button class="on" data-p="dep" type="button">Deposit</button><button data-p="wd" type="button">Withdraw</button></div>
 
   <div id="paneDep">
-    <p class="banknote">1. Alege suma. 2. Copiază comanda. 3. Intră pe <b>donutsmp.net</b> și dă pay. 4. Revino aici. După ce <b>mafia69hz</b> aprobă plata, monedele apar în cont.</p>
+    <p class="banknote">1. Choose an amount. 2. Copy the command. 3. Go to <b>donutsmp.net</b> and pay. 4. Come back here. After <b>mafia69hz</b> approves the payment, the coins appear in your account.</p>
     <div class="bankq" id="bankQuick">
       <button class="btn small" type="button" data-a="1m">1M</button>
       <button class="btn small" type="button" data-a="2m">2M</button>
       <button class="btn small" type="button" data-a="3m">3M</button>
       <button class="btn small" type="button" data-a="5m">5M</button>
       <button class="btn small" type="button" data-a="10m">10M</button>
-      <input id="bankAmount" type="text" placeholder="altă sumă: 1m" aria-label="Sumă depunere" autocomplete="off">
-      <button class="btn primary small" type="button" id="bankGen">Depune</button>
+      <input id="bankAmount" type="text" placeholder="other amount: 1m" aria-label="Deposit amount" autocomplete="off">
+      <button class="btn primary small" type="button" id="bankGen">Deposit</button>
     </div>
     <div class="paybox" id="payBox" hidden>
       <code id="payCmd">/pay mafia69hz 1m</code>
-      <button class="btn primary small" type="button" id="payCopy">Copiază</button>
+      <button class="btn primary small" type="button" id="payCopy">Copy</button>
     </div>
-    <div class="actions" style="justify-content:flex-start"><button class="btn" type="button" id="payDone" hidden>Am dat pay</button></div>
-    <div class="banknote">Cont bancar: <b>mafia69hz</b> · Jucător: <b id="bankPlayer">—</b></div>
+    <div class="actions" style="justify-content:flex-start"><button class="btn" type="button" id="payDone" hidden>I paid</button></div>
+    <div class="banknote">Bank account: <b>mafia69hz</b> · Player: <b id="bankPlayer">—</b></div>
   </div>
 
   <div id="paneWd" hidden>
-    <p class="banknote">Suma se scade imediat din cont. <b>mafia69hz</b> îți trimite /pay în joc după ce verifică. Dacă cererea e respinsă, monedele se întorc.</p>
+    <p class="banknote">The amount is deducted from your account immediately. <b>mafia69hz</b> sends you /pay in game after checking. If the request is rejected, the coins are returned.</p>
     <div class="bankq" id="wdQuick">
       <button class="btn small" type="button" data-a="1m">1M</button>
       <button class="btn small" type="button" data-a="2m">2M</button>
       <button class="btn small" type="button" data-a="3m">3M</button>
-      <button class="btn small" type="button" data-a="max">Tot</button>
-      <input id="wdAmount" type="text" placeholder="altă sumă: 1m" aria-label="Sumă retragere" autocomplete="off">
-      <button class="btn primary small" type="button" id="wdGo">Cere retragerea</button>
+      <button class="btn small" type="button" data-a="max">All</button>
+      <input id="wdAmount" type="text" placeholder="other amount: 1m" aria-label="Withdraw amount" autocomplete="off">
+      <button class="btn primary small" type="button" id="wdGo">Request withdrawal</button>
     </div>
-    <div class="banknote">Plata ajunge pe contul: <b id="wdPlayer">—</b></div>
+    <div class="banknote">Payment goes to account: <b id="wdPlayer">—</b></div>
   </div>
 
-  <div class="bankstat" id="bankMsg" role="status">Alege o operațiune.</div>
-  <ul class="banklist" id="bankList"><li>Nicio operațiune încă.</li></ul>
+  <div class="bankstat" id="bankMsg" role="status">Choose an operation.</div>
+  <ul class="banklist" id="bankList"><li>No operations yet.</li></ul>
 </div></div>
 
 <div class="modal" id="staffModal" hidden><div class="mc wide" role="dialog" aria-label="Panou staff">
-  <button class="x" id="staffClose" type="button" aria-label="Închide">×</button>
-  <h3>Panou staff</h3>
+  <button class="x" id="staffClose" type="button" aria-label="Close">×</button>
+  <h3>Staff panel</h3>
   <div class="bankstat" id="staffStats">—</div>
-  <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn small" type="button" id="notifBtn">Activează alertele (sunet + notificări)</button></div>
+  <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn small" type="button" id="notifBtn">Enable alerts (sound + notifications)</button></div>
   <div id="adminBox" hidden>
-    <h4 class="adminh">Cereri în așteptare</h4><ul class="banklist" id="adminList"></ul>
-    <h4 class="adminh">Istoric recent</h4><ul class="banklist" id="staffHist"></ul>
-    <h4 class="adminh">Verificare plăți din chat</h4>
-    <p class="banknote">Copiază chatul din joc de pe contul mafia69hz (liniile cu „X ți-a trimis $Y”) și lipește-l aici. Fiecare depunere în așteptare se confirmă doar dacă găsește numele și suma exactă.</p>
-    <textarea id="chatPaste" rows="4" placeholder="Lipește chatul din DonutSMP aici" aria-label="Chat din joc"></textarea>
-    <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn primary small" type="button" id="chatCheck">Verifică plățile</button></div>
+    <h4 class="adminh">Pending requests</h4><ul class="banklist" id="adminList"></ul>
+    <h4 class="adminh">Recent history</h4><ul class="banklist" id="staffHist"></ul>
+    <h4 class="adminh">Check payments from chat</h4>
+    <p class="banknote">Copy the in-game chat from the mafia69hz account (the lines like “X sent you $Y”) and paste it here. Each pending deposit is confirmed only if the exact name and amount are found.</p>
+    <textarea id="chatPaste" rows="4" placeholder="Paste the DonutSMP chat here" aria-label="In-game chat"></textarea>
+    <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn primary small" type="button" id="chatCheck">Check payments</button></div>
     <div class="banknote" id="chatOut" role="status"></div>
-    <h4 class="adminh">Dă monede</h4>
-    <div class="bankq"><input id="giftName" type="text" placeholder="nume jucător" aria-label="Nume jucător" autocomplete="off"><input id="giftAmt" type="text" placeholder="sumă: 1m" aria-label="Sumă" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Dă jucătorului</button><button class="btn small" type="button" id="giftAll">Dă tuturor</button></div>
+    <h4 class="adminh">Give coins</h4>
+    <div class="bankq"><input id="giftName" type="text" placeholder="player name" aria-label="Player name" autocomplete="off"><input id="giftAmt" type="text" placeholder="amount: 1m" aria-label="Amount" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Give to player</button><button class="btn small" type="button" id="giftAll">Give to everyone</button></div>
     <div class="banknote" id="giftOut" role="status"></div>
   </div>
 </div></div>
 <div class="toast" id="toast" role="alert" hidden></div>
 
-<div class="modal" id="confModal" hidden><div class="mc"><h3>Ai dat pay?</h3><p id="confTxt"></p><div class="actions"><button class="btn primary" id="confYes" type="button">Da, am dat pay</button><button class="btn" id="confNo" type="button">Încă nu</button></div></div></div>
+<div class="modal" id="confModal" hidden><div class="mc"><h3>Did you pay?</h3><p id="confTxt"></p><div class="actions"><button class="btn primary" id="confYes" type="button">Yes, I paid</button><button class="btn" id="confNo" type="button">Not yet</button></div></div></div>
 <div class="modal" id="okModal" hidden><div class="mc"><div class="tick">✓</div><h3 id="okTitle">Money add success</h3><p id="okTxt"></p><button class="btn primary" id="okBtn" type="button">Super</button></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -415,7 +415,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 <script>
 (function(){
 'use strict';
-/* >>> LIPEȘTE AICI configurarea din Firebase (Project settings > Your apps) <<< */
+/* >>> Firebase config (Project settings > Your apps) <<< */
 const FIREBASE_CONFIG={apiKey:"AIzaSyCqv9vQGA9KdzsjHJzLt_dihQDZV652zXM",authDomain:"mafiagambling-a004c.firebaseapp.com",projectId:"mafiagambling-a004c",storageBucket:"mafiagambling-a004c.firebasestorage.app",messagingSenderId:"139243332038",appId:"1:139243332038:web:ab238839e6703e40a892c7"};
 const STAFF='mafia69hz';
 const STAFF_EMAILS=[STAFF+'@maf.local','robertomihalache266@gmail.com'];
@@ -451,7 +451,7 @@ function parseAmt(str){
 const balEl=$('#bal');
 function renderWallet(dir){
   const p=me(); if(!p) return;
-  balEl.textContent=fmt(p.balance); balEl.title=p.balance.toLocaleString('ro-RO');
+  balEl.textContent=fmt(p.balance); balEl.title=p.balance.toLocaleString('en-GB');
   if(dir){balEl.classList.remove('up','down');void balEl.offsetWidth;balEl.classList.add(dir>0?'up':'down');setTimeout(()=>balEl.classList.remove('up','down'),700);}
   $('#broke').classList.toggle('show',p.balance<1);
 }
@@ -461,7 +461,7 @@ function logHand(game,net){
 }
 function renderLedger(){
   const ul=$('#ledger'), h=(me()&&me().history)||[]; ul.innerHTML='';
-  if(!h.length){ul.innerHTML='<li class="empty">Încă nicio mână. Pariază ceva.</li>';return;}
+  if(!h.length){ul.innerHTML='<li class="empty">No hands yet. Place a bet.</li>';return;}
   h.forEach(x=>{const li=document.createElement('li');
     const a=document.createElement('span');a.className='n';a.textContent=x.g;
     const b=document.createElement('span');b.className='mono '+(x.n>0?'pos':x.n<0?'neg':'g');
@@ -491,8 +491,8 @@ $('#betbar').addEventListener('click',e=>{
 });
 function takeBet(msgEl){
   const p=me(), bet=readBet();
-  if(isNaN(bet)||bet<1){msgEl.className='msg lose';msgEl.textContent='Scrie un pariu valid, ex: 50K sau 2.5M.';return null;}
-  if(bet>p.balance){msgEl.className='msg lose';msgEl.textContent='Nu ai destule monede pentru acest pariu.';return null;}
+  if(isNaN(bet)||bet<1){msgEl.className='msg lose';msgEl.textContent='Enter a valid bet, e.g. 50K or 2.5M.';return null;}
+  if(bet>p.balance){msgEl.className='msg lose';msgEl.textContent='Not enough coins for this bet.';return null;}
   p.balance-=bet; persist(); renderWallet(-1); return bet;
 }
 function payout(amount,bet,game,msgEl,text){
@@ -510,7 +510,7 @@ $('#tabs').addEventListener('click',e=>{
 });
 
 /* ---------- SLOTS ---------- */
-const SYM=[{id:'donut',w:30,m:5,l:'Gogoașă'},{id:'coin',w:24,m:8,l:'Monedă'},{id:'bar',w:18,m:15,l:'BAR'},{id:'diamond',w:14,m:30,l:'Diamant'},{id:'clover',w:10,m:60,l:'Trifoi'},{id:'seven',w:4,m:150,l:'Șapte'}];
+const SYM=[{id:'donut',w:30,m:5,l:'Donut'},{id:'coin',w:24,m:8,l:'Coin'},{id:'bar',w:18,m:15,l:'BAR'},{id:'diamond',w:14,m:30,l:'Diamond'},{id:'clover',w:10,m:60,l:'Clover'},{id:'seven',w:4,m:150,l:'Seven'}];
 const SVG={
   donut:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#111"/><circle cx="24" cy="24" r="6.5" fill="#f2f2f2"/><g fill="#f2f2f2"><rect x="12" y="15" width="5" height="2" rx="1" transform="rotate(25 14 16)"/><rect x="30" y="12" width="5" height="2" rx="1" transform="rotate(-30 32 13)"/><rect x="33" y="28" width="5" height="2" rx="1" transform="rotate(60 35 29)"/><rect x="14" y="32" width="5" height="2" rx="1" transform="rotate(-50 16 33)"/><rect x="22" y="34" width="5" height="2" rx="1"/></g></svg>',
   coin:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#111"/><circle cx="24" cy="24" r="14" fill="none" stroke="#f2f2f2" stroke-width="1.5"/><text x="24" y="31" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#f2f2f2">$</text></svg>',
@@ -536,8 +536,8 @@ $('#spin').addEventListener('click',()=>{
     if(i===2){
       const c={}; fin.forEach(x=>c[x]=(c[x]||0)+1);
       const top=Math.max(...Object.values(c)); let mult=0,text;
-      if(top===3){mult=SYM.find(s=>s.id===fin[0]).m;reels.forEach(r=>r.classList.add('hit'));text='Jackpot de trei! '+mult+'× → +'+fmt(bet*mult-bet);}
-      else if(top===2){mult=1;text='Două la fel. Îți primești pariul înapoi.';}
+      if(top===3){mult=SYM.find(s=>s.id===fin[0]).m;reels.forEach(r=>r.classList.add('hit'));text='Triple jackpot! '+mult+'× → +'+fmt(bet*mult-bet);}
+      else if(top===2){mult=1;text='Two of a kind. You get your bet back.';}
       else text='Nimic de data asta. −'+fmt(bet);
       payout(Math.floor(bet*mult),bet,'Slots',slotsMsg,text);
       setBusy(false); $('#spin').disabled=false;
@@ -557,8 +557,8 @@ $('#flip').addEventListener('click',()=>{
   rot=Math.ceil(rot/360)*360+1440+(res?180:0);
   coin.style.transform='rotateY('+rot+'deg)';
   setTimeout(()=>{
-    const won=res===side, name=res?'Pajură':'Cap';
-    payout(won?Math.floor(bet*1.96):0,bet,'Coinflip',coinMsg,won?name+'! Ai câștigat +'+fmt(Math.floor(bet*1.96)-bet):name+'. Ai pierdut −'+fmt(bet));
+    const won=res===side, name=res?'Tails':'Heads';
+    payout(won?Math.floor(bet*1.96):0,bet,'Coinflip',coinMsg,won?name+'! You won +'+fmt(Math.floor(bet*1.96)-bet):name+'. You lost −'+fmt(bet));
     setBusy(false); $('#flip').disabled=false;
   },1650);
 });
@@ -586,17 +586,17 @@ window.addEventListener('resize',()=>{if(!$$('.stage')[2].hidden) drawCrash();})
 const chist=[];
 function pushHist(v){chist.unshift(v);chist.length=Math.min(chist.length,10);
   $('#chist').innerHTML=chist.map(x=>'<span class="'+(x>=2?'hi':'lo')+'">'+x.toFixed(2)+'×</span>').join('');}
-function endCrash(){cr.run=false;setBusy(false);$('#crStart').disabled=false;$('#crCash').disabled=true;$('#crCash').textContent='Retrage';}
+function endCrash(){cr.run=false;setBusy(false);$('#crStart').disabled=false;$('#crCash').disabled=true;$('#crCash').textContent='Cash out';}
 function crFrame(now){
   if(!cr.run) return;
   const t=(now-cr.t0)/1000, m=Math.exp(0.12*t);
   if(m>=cr.cp){
     cr.m=cr.cp;cr.dead=true;cr.pts.push({t,m:cr.cp});multEl.textContent=cr.cp.toFixed(2)+'×';multEl.className='mult dead';drawCrash();
-    pushHist(cr.cp); payout(0,cr.bet,'Crash',crashMsg,'Crăpat la '+cr.cp.toFixed(2)+'×. Ai pierdut −'+fmt(cr.bet));
+    pushHist(cr.cp); payout(0,cr.bet,'Crash',crashMsg,'Crashed at '+cr.cp.toFixed(2)+'×. You lost −'+fmt(cr.bet));
     endCrash(); return;
   }
   cr.m=m;cr.pts.push({t,m});multEl.textContent=m.toFixed(2)+'×';multEl.className='mult';
-  $('#crCash').textContent='Retrage '+fmt(Math.floor(cr.bet*m));
+  $('#crCash').textContent='Cash out '+fmt(Math.floor(cr.bet*m));
   const a=parseFloat($('#auto').value.replace(',','.'));
   if(a>1.01&&m>=a){cashOut();return;}
   drawCrash(); requestAnimationFrame(crFrame);
@@ -606,16 +606,16 @@ function cashOut(){
   const m=cr.m, win=Math.floor(cr.bet*m); cr.run=false;
   multEl.className='mult ok'; multEl.textContent=m.toFixed(2)+'×'; drawCrash();
   pushHist(m);
-  payout(win,cr.bet,'Crash',crashMsg,'Retras la '+m.toFixed(2)+'×. Ai câștigat +'+fmt(win-cr.bet));
-  endCrash(); $('#crCash').textContent='Retrage';
+  payout(win,cr.bet,'Crash',crashMsg,'Cashed out at '+m.toFixed(2)+'×. You won +'+fmt(win-cr.bet));
+  endCrash(); $('#crCash').textContent='Cash out';
 }
 $('#crStart').addEventListener('click',()=>{
   if(busy) return;
   const bet=takeBet(crashMsg); if(!bet) return;
-  setBusy(true); $('#crStart').disabled=true; $('#crCash').disabled=false; $('#crCash').textContent='Retrage';
+  setBusy(true); $('#crStart').disabled=true; $('#crCash').disabled=false; $('#crCash').textContent='Cash out';
   const r=rnd(); cr.cp=Math.min(1000,Math.max(1,Math.floor(97/(1-r))/100));
   Object.assign(cr,{run:true,bet,m:1,pts:[{t:0,m:1}],dead:false,t0:performance.now()});
-  crashMsg.className='msg'; crashMsg.textContent='Urcă…'; multEl.className='mult';
+  crashMsg.className='msg'; crashMsg.textContent='Climbing…'; multEl.className='mult';
   requestAnimationFrame(crFrame);
 });
 $('#crCash').addEventListener('click',cashOut);
@@ -643,12 +643,12 @@ function bjRender(){
 function bjFinish(kind){
   bj.on=false; bjRender();
   const pv=val(bj.p), dv=val(bj.d), b=bj.bet; let mult,text;
-  if(kind==='bust'){mult=0;text='Ai depășit 21. −'+fmt(b);}
+  if(kind==='bust'){mult=0;text='Bust. −'+fmt(b);}
   else if(kind==='bj'){mult=2.5;text='Blackjack! +'+fmt(Math.floor(b*2.5)-b);}
-  else if(dv>21){mult=2;text='Dealerul a depășit 21. +'+fmt(b);}
-  else if(pv>dv){mult=2;text='Ai '+pv+' contra '+dv+'. +'+fmt(b);}
-  else if(pv===dv){mult=1;text='Egalitate la '+pv+'. Pariul se întoarce.';}
-  else{mult=0;text='Dealerul are '+dv+'. −'+fmt(b);}
+  else if(dv>21){mult=2;text='Dealer busts. +'+fmt(b);}
+  else if(pv>dv){mult=2;text='You have '+pv+' vs '+dv+'. +'+fmt(b);}
+  else if(pv===dv){mult=1;text='Push at '+pv+'. Your bet is returned.';}
+  else{mult=0;text='Dealer has '+dv+'. −'+fmt(b);}
   payout(Math.floor(b*mult),b,'Blackjack',bjMsg,text);
   setBusy(false);
 }
@@ -703,9 +703,9 @@ $('#rBets').addEventListener('click',e=>{const b=e.target.closest('[data-b]'); i
 $('#rSpin').addEventListener('click',()=>{
   if(busy) return;
   let num=null;
-  if(rBet==='num'){num=parseInt($('#rNum').value,10); if(!(num>=0&&num<=36)){rMsg.className='msg lose';rMsg.textContent='Scrie un număr între 0 și 36.';return;}}
+  if(rBet==='num'){num=parseInt($('#rNum').value,10); if(!(num>=0&&num<=36)){rMsg.className='msg lose';rMsg.textContent='Enter a number between 0 and 36.';return;}}
   const bet=takeBet(rMsg); if(!bet) return;
-  setBusy(true); $('#rSpin').disabled=true; rMsg.className='msg'; rMsg.textContent='Se învârte…';
+  setBusy(true); $('#rSpin').disabled=true; rMsg.className='msg'; rMsg.textContent='Spinning…';
   const res=pick(37), idx=WHEEL.indexOf(res), seg=360/37;
   wrot=Math.ceil(wrot/360)*360+1800+(360-idx*seg);
   wheelEl.style.transform='rotate('+wrot+'deg)';
@@ -719,7 +719,7 @@ $('#rSpin').addEventListener('click',()=>{
     else if(rBet==='low') win=res>=1&&res<=18;
     else if(rBet==='high') win=res>=19;
     else {win=res===num; mult=36;}
-    payout(win?bet*mult:0,bet,'Ruletă',rMsg,win?'A ieșit '+res+'. Ai câștigat +'+fmt(bet*mult-bet):'A ieșit '+res+'. Ai pierdut −'+fmt(bet));
+    payout(win?bet*mult:0,bet,'Roulette',rMsg,win?'Result '+res+'. You won +'+fmt(bet*mult-bet):'Result '+res+'. You lost −'+fmt(bet));
     setBusy(false); $('#rSpin').disabled=false;
   },4350);
 });
@@ -727,13 +727,13 @@ $('#rSpin').addEventListener('click',()=>{
 /* ---------- DICE ---------- */
 const dMsg=$('#dMsg'), dRoll=$('#dRoll'), dMark=$('#dMark');
 function dUpd(){const t=parseFloat($('#dT').value.replace(',','.')), ok=t>=2&&t<=95;
-  $('#dInfo').textContent=ok?('Câștig la sub '+t+' · '+(98/t).toFixed(2)+'×'):'Ținta trebuie să fie între 2 și 95';
+  $('#dInfo').textContent=ok?('Win under '+t+' · '+(98/t).toFixed(2)+'×'):'Target must be between 2 and 95';
   if(ok) $('#dWin').style.width=t+'%';}
 $('#dT').addEventListener('input',dUpd); dUpd();
 $('#dGo').addEventListener('click',()=>{
   if(busy) return;
   const t=parseFloat($('#dT').value.replace(',','.'));
-  if(!(t>=2&&t<=95)){dMsg.className='msg lose';dMsg.textContent='Ținta trebuie să fie între 2 și 95.';return;}
+  if(!(t>=2&&t<=95)){dMsg.className='msg lose';dMsg.textContent='Target must be between 2 and 95.';return;}
   const bet=takeBet(dMsg); if(!bet) return;
   setBusy(true); $('#dGo').disabled=true; dMsg.className='msg'; dMsg.textContent='…'; dMark.className='dmark';
   const roll=Math.floor(rnd()*10000)/100; let k=0;
@@ -742,7 +742,7 @@ $('#dGo').addEventListener('click',()=>{
     clearInterval(iv); dRoll.textContent=roll.toFixed(2);
     const win=roll<t, back=win?Math.floor(bet*98/t):0;
     dMark.style.left=roll+'%'; dMark.className='dmark '+(win?'ok':'no');
-    payout(back,bet,'Zaruri',dMsg,win?'A ieșit '+roll.toFixed(2)+'. Ai câștigat +'+fmt(back-bet):'A ieșit '+roll.toFixed(2)+'. Ai pierdut −'+fmt(bet));
+    payout(back,bet,'Dice',dMsg,win?'Rolled '+roll.toFixed(2)+'. You won +'+fmt(back-bet):'Rolled '+roll.toFixed(2)+'. You lost −'+fmt(bet));
     setBusy(false); $('#dGo').disabled=false;
   },45);
 });
@@ -756,7 +756,7 @@ function saveLocal(rec){const r=JSON.parse(localStorage.getItem(BANKKEY)||'[]');
 const mine=()=>depCol?myDeps:localRows();
 const decMap={}; let decCol=null, seenCol=null;
 const stOf=r=>(depCol&&decMap[r.id]&&decMap[r.id].status)||'pending';
-const stLabel=r=>{const t=stOf(r);return t==='approved'?(isWd(r)?'Plătit':'Adăugat'):t==='rejected'?(isWd(r)?'Respins, returnat':'Respins'):'În așteptare';};
+const stLabel=r=>{const t=stOf(r);return t==='approved'?(isWd(r)?'Paid':'Added'):t==='rejected'?(isWd(r)?'Rejected, refunded':'Rejected'):'Pending';};
 const shortAmt=a=>a%1e6===0?(a/1e6)+'m':a%1e3===0?(a/1e3)+'k':String(a);
 const bmsg=t=>{$('#bankMsg').textContent=t;};
 async function copyText(t){
@@ -770,31 +770,31 @@ function renderBank(){
   if(!me()) return;
   $('#bankPlayer').textContent=me().name; $('#wdPlayer').textContent=me().name;
   const rows=mine().slice(0,8), ul=$('#bankList'); ul.innerHTML='';
-  if(!rows.length){const li=document.createElement('li');li.textContent='Nicio operațiune încă.';ul.append(li);}
-  rows.forEach(x=>ul.append(mkLi((isWd(x)?'Retragere ':'Depunere ')+fmt(x.amount)+' · '+new Date(x.ts).toLocaleDateString('ro-RO'),stLabel(x))));
+  if(!rows.length){const li=document.createElement('li');li.textContent='No operations yet.';ul.append(li);}
+  rows.forEach(x=>ul.append(mkLi((isWd(x)?'Withdrawal ':'Deposit ')+fmt(x.amount)+' · '+new Date(x.ts).toLocaleDateString('en-GB'),stLabel(x))));
   const adm=$('#adminBox'); adm.hidden=!(isOwner&&depCol); const al=$('#adminList'); al.innerHTML='';
   if(!adm.hidden){
     const pend=allDeps.filter(x=>stOf(x)==='pending');
-    if(!pend.length){const li=document.createElement('li');li.textContent='Nicio cerere în așteptare.';al.append(li);}
+    if(!pend.length){const li=document.createElement('li');li.textContent='No pending requests.';al.append(li);}
     pend.forEach(r=>{
       const w=document.createElement('span');w.className='adm';
       const mk=(txt,cls,fn)=>{const b=document.createElement('button');b.className='btn small '+cls;b.type='button';b.textContent=txt;b.onclick=fn;return b;};
       let left;
       if(isWd(r)){
         const cmd='/pay '+r.name+' '+shortAmt(r.amount);
-        left='Retragere · '+r.name+' · '+fmt(r.amount)+' · depus în total '+fmt(paidBy(r.uid))+' · retras deja '+fmt(paidOut(r.uid));
-        const cp=mk('Copiază /pay','',async()=>{cp.textContent=(await copyText(cmd))?'Copiat ✓':cmd;});
-        w.append(cp,mk('Plătit','primary',()=>setDep(r,'approved')),mk('Respinge','',()=>setDep(r,'rejected')));
+        left='Withdrawal · '+r.name+' · '+fmt(r.amount)+' · total deposited '+fmt(paidBy(r.uid))+' · already withdrawn '+fmt(paidOut(r.uid));
+        const cp=mk('Copy /pay','',async()=>{cp.textContent=(await copyText(cmd))?'Copied ✓':cmd;});
+        w.append(cp,mk('Paid','primary',()=>setDep(r,'approved')),mk('Reject','',()=>setDep(r,'rejected')));
       }else{
-        left='Depunere · '+r.name+' · '+fmt(r.amount)+' · '+tfmt(r.ts);
-        w.append(mk('Aprobă','primary',()=>setDep(r,'approved')),mk('Respinge','',()=>setDep(r,'rejected')));
+        left='Deposit · '+r.name+' · '+fmt(r.amount)+' · '+tfmt(r.ts);
+        w.append(mk('Approve','primary',()=>setDep(r,'approved')),mk('Reject','',()=>setDep(r,'rejected')));
       }
       al.append(mkLi(left,[w]));
     });
     const hl=$('#staffHist'); hl.innerHTML='';
     const done=allDeps.filter(x=>stOf(x)!=='pending').slice(0,12);
-    if(!done.length){const li=document.createElement('li');li.textContent='Nimic încă.';hl.append(li);}
-    done.forEach(x=>hl.append(mkLi((isWd(x)?'Retragere · ':'Depunere · ')+x.name+' · '+fmt(x.amount)+' · '+tfmt(x.ts),stLabel(x))));
+    if(!done.length){const li=document.createElement('li');li.textContent='Nothing yet.';hl.append(li);}
+    done.forEach(x=>hl.append(mkLi((isWd(x)?'Withdrawal · ':'Deposit · ')+x.name+' · '+fmt(x.amount)+' · '+tfmt(x.ts),stLabel(x))));
   }
   updateStaff();
 }
@@ -804,20 +804,20 @@ function updateStaff(){
   const pend=allDeps.filter(x=>stOf(x)==='pending'), pd=pend.filter(x=>!isWd(x)), pw=pend.filter(isWd);
   const b=$('#staffBadge'); b.textContent=pend.length; b.classList.toggle('zero',!pend.length); btn.classList.toggle('alert',pend.length>0);
   const sum=a=>a.reduce((t,x)=>t+(x.amount||0),0);
-  $('#staffStats').textContent='În așteptare: '+pd.length+' depuneri ('+fmt(sum(pd))+') · '+pw.length+' retrageri ('+fmt(sum(pw))+')';
+  $('#staffStats').textContent='Pending: '+pd.length+' deposits ('+fmt(sum(pd))+') · '+pw.length+' withdrawals ('+fmt(sum(pw))+')';
   document.title=pend.length?'('+pend.length+') cereri · '+baseTitle:baseTitle;
 }
 document.addEventListener('pointerdown',()=>{try{if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();}catch(e){}});
 function beep(){try{if(!actx) return; [0,.22].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i?1100:820;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.start(t);o.stop(t+.22);});}catch(e){}}
 function staffAlert(r){
-  const txt=(isWd(r)?'Retragere nouă: ':'Depunere nouă: ')+r.name+' · '+fmt(r.amount);
+  const txt=(isWd(r)?'New withdrawal: ':'New deposit: ')+r.name+' · '+fmt(r.amount);
   beep();
   const t=$('#toast'); t.textContent=txt; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{t.hidden=true;},9000);
   t.onclick=()=>{t.hidden=true;$('#staffModal').hidden=false;renderBank();};
   try{if('Notification' in window&&Notification.permission==='granted') new Notification('MAF · '+txt);}catch(e){}
 }
 function setDep(r,st,by){if(!decCol)return Promise.resolve(); return decCol.doc(r.id).set({uid:r.uid,name:r.name,kind:isWd(r)?'withdraw':'deposit',amount:r.amount,status:st,ts:Date.now(),by:by||'owner'}).catch(()=>{});}
-function showOk(a,title,txt){$('#okTitle').textContent=title||'Money add success';$('#okTxt').textContent=txt||('+'+fmt(a)+' monede au fost adăugate în contul tău.');$('#okModal').hidden=false;}
+function showOk(a,title,txt){$('#okTitle').textContent=title||'Money add success';$('#okTxt').textContent=txt||('+'+fmt(a)+' coins were added to your account.');$('#okModal').hidden=false;}
 $('#okBtn').addEventListener('click',()=>{$('#okModal').hidden=true;});
 
 /* staff panel */
@@ -825,7 +825,7 @@ $('#openStaff').addEventListener('click',()=>{$('#staffModal').hidden=false;rend
 $('#staffClose').addEventListener('click',()=>{$('#staffModal').hidden=true;});
 $('#staffModal').addEventListener('click',e=>{if(e.target.id==='staffModal') $('#staffModal').hidden=true;});
 $('#notifBtn').addEventListener('click',async()=>{
-  try{if('Notification' in window){const p=await Notification.requestPermission();$('#notifBtn').textContent=p==='granted'?'Alerte active ✓':'Notificările sunt blocate în browser';}else $('#notifBtn').textContent='Fără notificări în browser (sunetul merge)';}catch(e){}
+  try{if('Notification' in window){const p=await Notification.requestPermission();$('#notifBtn').textContent=p==='granted'?'Alerts on ✓':'Notifications are blocked in the browser';}else $('#notifBtn').textContent='No browser notifications (sound still works)';}catch(e){}
   beep();
 });
 /* bank modal */
@@ -846,19 +846,19 @@ $('#bankQuick').addEventListener('click',e=>{const b=e.target.closest('[data-a]'
 $('#bankGen').addEventListener('click',genCmd);
 function genCmd(){
   const a=parseAmt($('#bankAmount').value);
-  if(!Number.isSafeInteger(a)||a<1){bmsg('Scrie o sumă validă, ex: 1m, 2m, 3m.');return;}
-  if(mine().some(x=>!isWd(x)&&stOf(x)==='pending')){bmsg('Ai deja o depunere în așteptare.');return;}
+  if(!Number.isSafeInteger(a)||a<1){bmsg('Enter a valid amount, e.g. 1m, 2m, 3m.');return;}
+  if(mine().some(x=>!isWd(x)&&stOf(x)==='pending')){bmsg('You already have a pending deposit.');return;}
   awaiting={amount:a,copied:false};
   $('#payCmd').textContent='/pay mafia69hz '+shortAmt(a);
-  $('#payBox').hidden=false; $('#payDone').hidden=false; $('#payCopy').textContent='Copiază';
-  bmsg('Copiază comanda, dă-o pe donutsmp.net, apoi revino aici.');
+  $('#payBox').hidden=false; $('#payDone').hidden=false; $('#payCopy').textContent='Copy';
+  bmsg('Copy the command, run it on donutsmp.net, then come back here.');
 }
 $('#payCopy').addEventListener('click',async()=>{
   const ok=await copyText($('#payCmd').textContent);
-  $('#payCopy').textContent=ok?'Copiat ✓':'Copiază manual';
+  $('#payCopy').textContent=ok?'Copied ✓':'Copy manually';
   if(awaiting) awaiting.copied=true;
 });
-function openConfirm(){ if(!awaiting) return; $('#confTxt').textContent='Ai dat '+$('#payCmd').textContent+' pe donutsmp.net?'; $('#bankModal').hidden=true; $('#confModal').hidden=false; }
+function openConfirm(){ if(!awaiting) return; $('#confTxt').textContent='Did you run '+$('#payCmd').textContent+' on donutsmp.net?'; $('#bankModal').hidden=true; $('#confModal').hidden=false; }
 $('#payDone').addEventListener('click',openConfirm);
 $('#confNo').addEventListener('click',()=>{$('#confModal').hidden=true;$('#bankModal').hidden=false;});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&awaiting&&awaiting.copied&&$('#confModal').hidden&&!$('#bankModal').hidden) openConfirm(); });
@@ -868,8 +868,8 @@ $('#confYes').addEventListener('click',async()=>{
   try{
     if(depCol) await depCol.add(rec); else saveLocal(rec);
     awaiting=null; $('#payBox').hidden=true; $('#payDone').hidden=true; $('#bankAmount').value='';
-    $('#bankModal').hidden=false; bmsg('Depunere trimisă. Se adaugă după ce mafia69hz o aprobă.'); renderBank();
-  }catch(e){$('#bankModal').hidden=false; bmsg('Nu am putut trimite depunerea. Încearcă din nou.');}
+    $('#bankModal').hidden=false; bmsg('Deposit sent. It is added after mafia69hz approves it.'); renderBank();
+  }catch(e){$('#bankModal').hidden=false; bmsg('Could not send the deposit. Try again.');}
 });
 
 /* withdraw */
@@ -878,17 +878,17 @@ $('#wdQuick').addEventListener('click',e=>{const b=e.target.closest('[data-a]');
 $('#wdGo').addEventListener('click',async()=>{
   const p=me(), a=parseAmt($('#wdAmount').value);
   if(wdBusy) return;
-  if(!Number.isSafeInteger(a)||a<1){bmsg('Scrie o sumă validă, ex: 1m.');return;}
-  if(a>p.balance){bmsg('Nu ai atâtea monede în cont.');return;}
-  if(busy){bmsg('Termină runda în curs, apoi retrage.');return;}
-  if(mine().some(x=>isWd(x)&&stOf(x)==='pending')){bmsg('Ai deja o retragere în așteptare.');return;}
+  if(!Number.isSafeInteger(a)||a<1){bmsg('Enter a valid amount, e.g. 1m.');return;}
+  if(a>p.balance){bmsg('You don\'t have that many coins.');return;}
+  if(busy){bmsg('Finish the current round, then withdraw.');return;}
+  if(mine().some(x=>isWd(x)&&stOf(x)==='pending')){bmsg('You already have a pending withdrawal.');return;}
   wdBusy=true;
   const rec={kind:'withdraw',uid:U(),name:p.name,amount:a,status:'pending',refunded:false,ts:Date.now()};
   try{ if(depCol) await depCol.add(rec); else saveLocal(rec); }
-  catch(e){wdBusy=false;bmsg('Nu am putut trimite cererea. Încearcă din nou.');return;}
-  p.balance-=a; persist(); renderWallet(-1); logHand('Retragere',-a);
+  catch(e){wdBusy=false;bmsg('Could not send the request. Try again.');return;}
+  p.balance-=a; persist(); renderWallet(-1); logHand('Withdrawal',-a);
   $('#wdAmount').value=''; wdBusy=false;
-  bmsg('Cerere trimisă. mafia69hz îți trimite '+fmt(a)+' pe DonutSMP după verificare.'); renderBank();
+  bmsg('Request sent. mafia69hz will send you '+fmt(a)+' on DonutSMP after checking.'); renderBank();
 });
 const lineKey=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
 const hashLine=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36);};
@@ -896,9 +896,9 @@ function amountsIn(line){const out=[],re=/\$?\s*(\d[\d,]*(?:\.\d+)?)\s*([kKmMbB]
   while((m=re.exec(line))){const v=parseAmt(m[1].replace(/,/g,'')+(m[2]||''));if(Number.isFinite(v)) out.push(v);} return out;}
 async function checkChat(){
   const out=$('#chatOut');
-  if(!depCol||!decCol||!seenCol){out.textContent='Verificarea merge doar din claude.ai, ca proprietar.';return;}
+  if(!depCol||!decCol||!seenCol){out.textContent='Checking only works when logged in as staff.';return;}
   const lines=$('#chatPaste').value.split('\n').map(x=>x.trim()).filter(Boolean);
-  if(!lines.length){out.textContent='Lipește mai întâi chatul din joc.';return;}
+  if(!lines.length){out.textContent='Paste the in-game chat first.';return;}
   $('#chatCheck').disabled=true;
   try{
     const cnt={}; lines.forEach(l=>{const k=hashLine(lineKey(l));cnt[k]=(cnt[k]||0)+1;});
@@ -921,8 +921,8 @@ async function checkChat(){
       const ns=Object.assign({},seen); Object.keys(used).forEach(k=>ns[k]=(ns[k]||0)+used[k]);
       await seenCol.doc('lines').set({c:ns});
     }
-    out.textContent=found.length?('Confirmate și adăugate: '+found.join(', ')+'.'):'Nicio plată potrivită cu cererile în așteptare. Verifică numele și suma.';
-  }catch(e){out.textContent='Eroare la verificare: '+(e&&e.message||e);}
+    out.textContent=found.length?('Confirmed and added: '+found.join(', ')+'.'):'No payment matches the pending requests. Check the name and amount.';
+  }catch(e){out.textContent='Check error: '+(e&&e.message||e);}
   $('#chatCheck').disabled=false;
 }
 $('#chatCheck').addEventListener('click',checkChat);
@@ -945,10 +945,10 @@ function startDeposits(db){
       if(!Number.isSafeInteger(r.amount)||r.amount<1) return;
       if(r.kind==='withdraw'){
         if(r.status!=='rejected') return;
-        p.credited.push(id); p.balance+=r.amount; persist(); renderWallet(1); logHand('Retragere returnată',r.amount);
-        showOk(r.amount,'Retragere respinsă',fmt(r.amount)+' monede au fost returnate în contul tău.');
+        p.credited.push(id); p.balance+=r.amount; persist(); renderWallet(1); logHand('Withdrawal refunded',r.amount);
+        showOk(r.amount,'Withdrawal rejected',fmt(r.amount)+' coins were returned to your account.');
       }else if(r.status==='approved'){
-        p.credited.push(id); p.balance+=r.amount; persist(); renderWallet(1); logHand('Depunere',r.amount); showOk(r.amount);
+        p.credited.push(id); p.balance+=r.amount; persist(); renderWallet(1); logHand('Deposit',r.amount); showOk(r.amount);
       }
     });
     refresh();
@@ -962,19 +962,19 @@ function showGame(){
 function showLogin(){$('#login').hidden=false;$('#game').hidden=true;$('#who').hidden=true;}
 async function doAuth(create){
   const err=$('#loginErr'), raw=$('#name').value.replace(/^@/,'').replace(/\s+/g,'').trim(), pw=$('#pass').value, isMail=raw.includes('@'), n=isMail?STAFF:raw;
-  if(!fb){err.textContent='Site-ul nu e conectat încă la Firebase (lipsește configurarea din cod).';return;}
-  if(!/^[A-Za-z0-9_.]{3,16}$/.test(n)){err.textContent='Numele de Minecraft are 3–16 caractere: litere, cifre, _ sau punct.';return;}
-  if(pw.length<6){err.textContent='Parola are minim 6 caractere.';return;}
-  if(isMail&&!isStaffEmail(raw)){err.textContent='Emailul ăsta nu e de staff. Folosește doar numele de Minecraft.';return;}
+  if(!fb){err.textContent='The site is not connected to Firebase yet (config missing in the code).';return;}
+  if(!/^[A-Za-z0-9_.]{3,16}$/.test(n)){err.textContent='A Minecraft name has 3–16 characters: letters, digits, _ or a dot.';return;}
+  if(pw.length<6){err.textContent='The password needs at least 6 characters.';return;}
+  if(isMail&&!isStaffEmail(raw)){err.textContent='This email is not a staff email. Use only your Minecraft name.';return;}
   err.textContent=''; const email=isMail?raw.toLowerCase():n.toLowerCase()+'@maf.local';
   try{ if(create) await fb.auth.createUserWithEmailAndPassword(email,pw); else await fb.auth.signInWithEmailAndPassword(email,pw); }
   catch(ex){
     const c=(ex&&ex.code)||'';
-    err.textContent=c==='auth/email-already-in-use'?'Numele ăsta are deja cont. Apasă „Intră”.'
-      :(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials')?'Nume sau parolă greșită. Dacă n-ai cont, apasă „Cont nou”.'
-      :c==='auth/weak-password'?'Parola e prea slabă (minim 6 caractere).'
-      :c==='auth/too-many-requests'?'Prea multe încercări. Așteaptă puțin.'
-      :'Eroare: '+((ex&&ex.message)||ex);
+    err.textContent=c==='auth/email-already-in-use'?'This name already has an account. Press “Log in”.'
+      :(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials')?'Wrong name or password. If you have no account, press “New account”.'
+      :c==='auth/weak-password'?'Password is too weak (min. 6 characters).'
+      :c==='auth/too-many-requests'?'Too many attempts. Wait a bit.'
+      :'Error: '+((ex&&ex.message)||ex);
   }
 }
 $('#loginForm').addEventListener('submit',e=>{e.preventDefault();doAuth(false);});
@@ -988,7 +988,7 @@ const useCap=async n=>{
   return null;
 };
 let liveStarted=false, dbx=null, scoresCol=null, lastPushed=null, pushT=null, isOwner=false;
-const safeName=v=>(typeof v==='string'&&/^[A-Za-z0-9_]{1,16}$/.test(v))?v:'Jucător';
+const safeName=v=>(typeof v==='string'&&/^[A-Za-z0-9_]{1,16}$/.test(v))?v:'Player';
 function pushScore(){
   if(!scoresCol||!uid||!me()) return;
   clearTimeout(pushT);
@@ -1005,15 +1005,15 @@ function renderPeers(ch){
   const pl=$('#plist'); pl.innerHTML='';
   list.forEach(x=>{const d=document.createElement('span');d.textContent=x.name+(x.me?' (tu)':'');pl.append(d);});
 }
-const tfmt=ts=>{try{return new Date(ts).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+const tfmt=ts=>{try{return new Date(ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
 function renderChat(rows,col){
   const ul=$('#chatMsgs'), stick=ul.scrollTop+ul.clientHeight>=ul.scrollHeight-24; ul.innerHTML='';
-  if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='Niciun mesaj încă. Scrie primul.';ul.append(li);return;}
+  if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='No messages yet. Write the first one.';ul.append(li);return;}
   rows.forEach(r=>{
     const li=document.createElement('li'), b=document.createElement('b'), t=document.createElement('span'), tm=document.createElement('time');
     b.textContent=safeName(r.n)+': '; t.textContent=String(r.t||'').slice(0,200); tm.textContent=tfmt(r.ts);
     li.append(b,t,tm);
-    if(isOwner){const x=document.createElement('button');x.className='del';x.type='button';x.textContent='șterge';x.setAttribute('aria-label','Șterge mesajul');x.onclick=()=>col.doc(r.id).delete().catch(()=>{});li.append(x);}
+    if(isOwner){const x=document.createElement('button');x.className='del';x.type='button';x.textContent='delete';x.setAttribute('aria-label','Delete message');x.onclick=()=>col.doc(r.id).delete().catch(()=>{});li.append(x);}
     ul.append(li);
   });
   if(stick) ul.scrollTop=ul.scrollHeight;
@@ -1031,14 +1031,14 @@ async function startLive(){
     room.onPeers(renderPeers,()=>{});
   }
   dbx=await useCap('db');
-  if(!dbx){note.textContent='Chatul și clasamentul comun merg doar când pagina e deschisă din claude.ai.';return;}
+  if(!dbx){note.textContent='Chat and the shared leaderboard are unavailable right now.';return;}
   const col=dbx.collection('chat'); scoresCol=dbx.collection('scores');
-  let loadT=setTimeout(()=>{note.textContent='Nu pot ajunge la chat acum.';},10000);
+  let loadT=setTimeout(()=>{note.textContent='Cannot reach the chat right now.';},10000);
   col.orderBy('ts','desc').limit(60).onSnapshot(snap=>{
     clearTimeout(loadT);
-    if(!snap.metadata.fromCache) note.textContent=canWrite?'Mesajele mai vechi de 7 zile se șterg.':'Ai doar drept de citire în chat.';
+    if(!snap.metadata.fromCache) note.textContent=canWrite?'Messages older than 7 days are deleted.':'You have read-only access to the chat.';
     renderChat(snap.docs.map(d=>Object.assign({id:d.id},d.data())).reverse(),col);
-  },()=>{clearTimeout(loadT);note.textContent='Chatul nu mai poate fi citit.';});
+  },()=>{clearTimeout(loadT);note.textContent='The chat can no longer be read.';});
   scoresCol.orderBy('bal','desc').limit(10).onSnapshot(snap=>{
     sharedBoard=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.bal==='number'&&r.name);
     renderBoard();
@@ -1051,7 +1051,7 @@ async function startLive(){
     try{
       await col.add({n:me().name,t:text,ts:Date.now()});
       if(Math.random()<0.12){const old=await col.where('ts','<',Date.now()-7*864e5).limit(40).get(); old.docs.forEach(d=>col.doc(d.id).delete().catch(()=>{}));}
-    }catch(err){note.textContent='Mesajul nu a fost trimis.';}
+    }catch(err){note.textContent='The message was not sent.';}
   });
   try{dbx.collection('users').doc(uid).set({name:me().name,k:me().name.toLowerCase()});}catch(e){}
   pushScore(); startDeposits(dbx);
@@ -1060,15 +1060,15 @@ async function startLive(){
 $('#logout').addEventListener('click',async()=>{try{if(fb) await fb.auth.signOut();}catch(e){} location.reload();});
 async function gift(all){
   const out=$('#giftOut'), a=parseAmt($('#giftAmt').value), nm=$('#giftName').value.replace(/^@/,'').trim().toLowerCase();
-  if(!fb||!decCol||!isStaffEmail(authEmail)){out.textContent='Doar staff-ul poate da monede.';return;}
-  if(!Number.isSafeInteger(a)||a<1){out.textContent='Scrie o sumă validă, ex: 1m.';return;}
-  if(!all&&!nm){out.textContent='Scrie numele jucătorului.';return;}
+  if(!fb||!decCol||!isStaffEmail(authEmail)){out.textContent='Only staff can give coins.';return;}
+  if(!Number.isSafeInteger(a)||a<1){out.textContent='Enter a valid amount, e.g. 1m.';return;}
+  if(!all&&!nm){out.textContent='Enter the player name.';return;}
   try{
     const snap=all?await fb.db.collection('users').get():await fb.db.collection('users').where('k','==',nm).get();
-    if(snap.empty){out.textContent='Nu am găsit jucători.';return;}
+    if(snap.empty){out.textContent='No players found.';return;}
     await Promise.all(snap.docs.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'gift',amount:a,status:'approved',ts:Date.now(),by:'owner'})));
-    out.textContent='Trimis '+fmt(a)+' la '+snap.size+(snap.size===1?' jucător.':' jucători.');
-  }catch(ex){out.textContent='Eroare: '+((ex&&ex.message)||ex);}
+    out.textContent='Sent '+fmt(a)+' to '+snap.size+(snap.size===1?' player.':' players.');
+  }catch(ex){out.textContent='Error: '+((ex&&ex.message)||ex);}
 }
 $('#giftOne').addEventListener('click',()=>gift(false));
 $('#giftAll').addEventListener('click',()=>gift(true));
