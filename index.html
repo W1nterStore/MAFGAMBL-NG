@@ -463,7 +463,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
     <div class="banknote" id="chatOut" role="status"></div>
     <h4 class="adminh">Promo codes</h4>
     <p class="banknote">Pick a code (or leave empty for a random one), the coins it gives and how many players can use it. Each player can use a code once.</p>
-    <div class="bankq"><input id="cdName" type="text" placeholder="CODE (optional)" aria-label="Code" autocomplete="off"><input id="cdAmt" type="text" value="1m" placeholder="coins: 1m" aria-label="Coins" autocomplete="off"><input id="cdUses" type="text" value="10" placeholder="uses: 10" inputmode="numeric" aria-label="Number of uses" autocomplete="off"><button class="btn primary small" type="button" id="cdMake">Create code</button></div>
+    <div class="bankq"><input id="cdName" type="text" placeholder="CODE (optional)" aria-label="Code" autocomplete="off"><input id="cdAmt" type="text" value="1m" placeholder="coins: 1m" aria-label="Coins" autocomplete="off"><input id="cdUses" type="text" value="10" placeholder="uses: 10" inputmode="numeric" aria-label="Number of uses" autocomplete="off"><button class="btn primary small" type="button" id="cdRandom">Random code</button><button class="btn primary small" type="button" id="cdMake">Create with my name</button></div>
     <div class="banknote" id="cdOut" role="status"></div><ul class="banklist" id="cdList"></ul>
     <h4 class="adminh">Give coins</h4>
     <div class="bankq"><input id="giftName" type="text" placeholder="player name" aria-label="Player name" autocomplete="off"><input id="giftAmt" type="text" placeholder="amount: 1m" aria-label="Amount" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Give to player</button><button class="btn small" type="button" id="giftAll">Give to everyone</button></div>
@@ -1182,13 +1182,17 @@ $('#codeForm').addEventListener('submit',async e=>{
   }catch(err){const c=String(err&&err.message);m.textContent=c==='nocode'?'This code does not exist.':c==='used'?'This code has no uses left.':c==='already'?'You already used this code.':'Could not redeem the code.';}
 });
 ['#cdName','#cdAmt','#cdUses'].forEach(q=>$(q).addEventListener('keydown',e=>{if(e.key==='Enter')$('#cdMake').click();}));
+$('#cdRandom').addEventListener('click',()=>{$('#cdName').value='';$('#cdMake').click();});
 $('#cdMake').addEventListener('click',async()=>{
   const o=$('#cdOut'), amt=parseAmt($('#cdAmt').value), n=parseInt($('#cdUses').value,10);
-  let code=cdOf($('#cdName').value); if(!code) code=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
+  let code=cdOf($('#cdName').value); if(!code){const L='ABCDEFGHJKLMNPQRSTUVWXYZ',D='23456789';do{code=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(L+D)[b%(L.length+D.length)]).join('');}while(!/[A-Z]/.test(code)||!/[2-9]/.test(code));}
   if(!fb||!isOwner){o.textContent='Only staff can create codes.';return;}
   if(!Number.isSafeInteger(amt)||amt<1){o.textContent='Type how many coins the code gives in the "coins" box, e.g. 1m, 500k or 2.5m.';return;}
   if(!(n>=1&&n<=100000)){o.textContent='Enter how many uses, e.g. 10.';return;}
-  try{await fb.db.collection('codes').doc(code).set({amount:amt,maxUses:n,uses:0,ts:Date.now()});o.textContent='Created: '+code+' · '+fmt(amt)+' · '+n+' uses';$('#cdName').value='';}
+  try{await fb.db.collection('codes').doc(code).set({amount:amt,maxUses:n,uses:0,ts:Date.now()});o.textContent='Code created: '; const big=document.createElement('b'); big.textContent=code; big.style.cssText='font:700 22px monospace;letter-spacing:.12em;margin:0 10px;color:#ffd166;user-select:all';
+    const cp=document.createElement('button'); cp.type='button'; cp.className='btn small primary'; cp.textContent='Copy code';
+    const doCopy=async()=>{try{await navigator.clipboard.writeText(code);}catch(e){const t=document.createElement('textarea');t.value=code;document.body.append(t);t.select();try{document.execCommand('copy');}catch(_){}t.remove();} cp.textContent='Copied ✓';};
+    cp.onclick=doCopy; o.append(big,cp); o.append(document.createTextNode('  '+fmt(amt)+' coins · '+n+' uses')); doCopy(); $('#cdName').value='';}
   catch(err){o.textContent='Error: '+((err&&err.code)||err);}
 });
 function listCodes(db){
