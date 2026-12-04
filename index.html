@@ -392,7 +392,10 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
   <div class="bankstat" id="staffStats">—</div>
   <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn small" type="button" id="notifBtn">Enable alerts (sound + notifications)</button></div>
   <div id="adminBox" hidden>
-    <h4 class="adminh">Pending requests</h4><ul class="banklist" id="adminList"></ul>
+    <h4 class="adminh">Deposits to confirm <span class="badge zero" id="depCount">0</span></h4>
+    <p class="banknote">Player says they sent /pay to mafia69hz. Check in game that you received it, then press Approve.</p><ul class="banklist" id="depList"></ul>
+    <h4 class="adminh">Withdrawals to pay <span class="badge zero" id="wdCount">0</span></h4>
+    <p class="banknote">Player wants coins out. Press Copy /pay, run it in game, then press Paid. Reject returns the coins to the player.</p><ul class="banklist" id="wdList"></ul>
     <h4 class="adminh">Recent history</h4><ul class="banklist" id="staffHist"></ul>
     <h4 class="adminh">Check payments from chat</h4>
     <p class="banknote">Copy the in-game chat from the mafia69hz account (the lines like “X sent you $Y”) and paste it here. Each pending deposit is confirmed only if the exact name and amount are found.</p>
@@ -772,24 +775,28 @@ function renderBank(){
   const rows=mine().slice(0,8), ul=$('#bankList'); ul.innerHTML='';
   if(!rows.length){const li=document.createElement('li');li.textContent='No operations yet.';ul.append(li);}
   rows.forEach(x=>ul.append(mkLi((isWd(x)?'Withdrawal ':'Deposit ')+fmt(x.amount)+' · '+new Date(x.ts).toLocaleDateString('en-GB'),stLabel(x))));
-  const adm=$('#adminBox'); adm.hidden=!(isOwner&&depCol); const al=$('#adminList'); al.innerHTML='';
+  const adm=$('#adminBox'); adm.hidden=!(isOwner&&depCol); const dl=$('#depList'), wl=$('#wdList'); dl.innerHTML=''; wl.innerHTML='';
   if(!adm.hidden){
     const pend=allDeps.filter(x=>stOf(x)==='pending');
-    if(!pend.length){const li=document.createElement('li');li.textContent='No pending requests.';al.append(li);}
-    pend.forEach(r=>{
+    const pD=pend.filter(x=>!isWd(x)), pW=pend.filter(isWd);
+    $('#depCount').textContent=pD.length; $('#depCount').classList.toggle('zero',!pD.length);
+    $('#wdCount').textContent=pW.length; $('#wdCount').classList.toggle('zero',!pW.length);
+    if(!pD.length){const li=document.createElement('li');li.textContent='No deposits waiting.';dl.append(li);}
+    if(!pW.length){const li=document.createElement('li');li.textContent='No withdrawals waiting.';wl.append(li);}
+    pend.slice().reverse().forEach(r=>{
       const w=document.createElement('span');w.className='adm';
       const mk=(txt,cls,fn)=>{const b=document.createElement('button');b.className='btn small '+cls;b.type='button';b.textContent=txt;b.onclick=fn;return b;};
       let left;
       if(isWd(r)){
         const cmd='/pay '+r.name+' '+shortAmt(r.amount);
-        left='Withdrawal · '+r.name+' · '+fmt(r.amount)+' · total deposited '+fmt(paidBy(r.uid))+' · already withdrawn '+fmt(paidOut(r.uid));
+        left=r.name+' wants '+fmt(r.amount)+' · '+tfmt(r.ts)+' · total deposited '+fmt(paidBy(r.uid))+' · already withdrawn '+fmt(paidOut(r.uid));
         const cp=mk('Copy /pay','',async()=>{cp.textContent=(await copyText(cmd))?'Copied ✓':cmd;});
         w.append(cp,mk('Paid','primary',()=>setDep(r,'approved')),mk('Reject','',()=>setDep(r,'rejected')));
       }else{
-        left='Deposit · '+r.name+' · '+fmt(r.amount)+' · '+tfmt(r.ts);
+        left=r.name+' sent '+fmt(r.amount)+' · '+tfmt(r.ts);
         w.append(mk('Approve','primary',()=>setDep(r,'approved')),mk('Reject','',()=>setDep(r,'rejected')));
       }
-      al.append(mkLi(left,[w]));
+      (isWd(r)?wl:dl).append(mkLi(left,[w]));
     });
     const hl=$('#staffHist'); hl.innerHTML='';
     const done=allDeps.filter(x=>stOf(x)!=='pending').slice(0,12);
