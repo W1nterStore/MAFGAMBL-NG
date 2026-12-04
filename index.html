@@ -1193,7 +1193,7 @@ $('#cdMake').addEventListener('click',async()=>{
     const cp=document.createElement('button'); cp.type='button'; cp.className='btn small primary'; cp.textContent='Copy code';
     const doCopy=async()=>{try{await navigator.clipboard.writeText(code);}catch(e){const t=document.createElement('textarea');t.value=code;document.body.append(t);t.select();try{document.execCommand('copy');}catch(_){}t.remove();} cp.textContent='Copied ✓';};
     cp.onclick=doCopy; o.append(big,cp); o.append(document.createTextNode('  '+fmt(amt)+' coins · '+n+' uses')); doCopy(); $('#cdName').value='';}
-  catch(err){o.textContent='Error: '+((err&&err.code)||err);}
+  catch(err){const c=(err&&err.code)||err;o.textContent='Error: '+c+(c==='permission-denied'?' · Firestore rules do not allow this. Logged in as '+authEmail+'. Publish firestore.rules in Firebase > Firestore > Rules.':'');}
 });
 function listCodes(db){
   db.collection('codes').orderBy('ts','desc').limit(50).onSnapshot(snap=>{
