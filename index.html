@@ -190,6 +190,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 .bankstatus{color:var(--soft)}
 .banklist .adm{display:flex;gap:6px;flex-wrap:wrap}
 .adminh{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+.mgrid{display:grid;grid-template-columns:repeat(5,52px);gap:6px}.mt{width:52px;height:52px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);font-size:22px;font-weight:700;cursor:pointer}.mt:disabled{cursor:default}.mt.safe{background:#123d22;border-color:var(--good);color:var(--good)}.mt.bomb{background:#3d1212;border-color:var(--bad);color:var(--bad)}
 .badge{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--bad);color:#000;font-size:12px;text-align:center}
 .badge.zero{background:var(--line2);color:var(--soft)}
 #openStaff.alert{border-color:var(--bad);animation:pulse2 1s ease-in-out infinite}
@@ -203,9 +204,14 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="mark">MAF</div>
+      <span class="dn mini" aria-hidden="true"></span><div class="mark">MAF</div>
       <div class="bname">DonutSMP Gambling<small>by mafia69hz</small></div>
     </div>
+    <form class="codebox" id="codeForm" autocomplete="off" hidden>
+      <input type="text" id="codeIn" maxlength="24" placeholder="Promo code" aria-label="Promo code" spellcheck="false">
+      <button class="btn small primary" type="submit">Redeem</button>
+      <div class="cdm" id="codeMsg" role="status"></div>
+    </form>
     <div class="acct" id="who" hidden>
       <div class="nm"><span id="pname"></span></div>
       <div class="row">
@@ -243,6 +249,9 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           <button class="tab" role="tab" data-g="bj" aria-selected="false">Blackjack</button>
           <button class="tab" role="tab" data-g="roulette" aria-selected="false">Roulette</button>
           <button class="tab" role="tab" data-g="dice" aria-selected="false">Dice</button>
+          <button class="tab" role="tab" data-g="limbo" aria-selected="false">Limbo</button>
+          <button class="tab" role="tab" data-g="mines" aria-selected="false">Mines</button>
+          <button class="tab" role="tab" data-g="hilo" aria-selected="false">Hi-Lo</button>
         </div>
 
         <div class="betbar" id="betbar">
@@ -269,7 +278,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
             <button class="btn on" data-s="0" type="button">Heads</button>
             <button class="btn" data-s="1" type="button">Tails</button>
           </div>
-          <div class="msg" id="coinMsg">Pick a side. A win pays 1.96×.</div>
+          <div class="msg" id="coinMsg">Pick a side. A win pays 1.90×.</div>
           <div class="actions"><button class="btn primary" id="flip" type="button">Flip coin</button></div>
         </div>
 
@@ -318,9 +327,31 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           <div class="dtrack"><div class="dwin" id="dWin" style="width:50%"></div><div class="dmark" id="dMark"></div></div>
           <div class="dscale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
           <label class="auto">You win if the roll is under <input type="text" id="dT" value="50" inputmode="decimal"></label>
-          <div class="pay" id="dInfo">Win under 50 · 1.96×</div>
+          <div class="pay" id="dInfo">Win under 50 · 1.90×</div>
           <div class="msg" id="dMsg">Pick a target between 2 and 95. The lower it is, the more it pays.</div>
           <div class="actions"><button class="btn primary" id="dGo" type="button">Roll dice</button></div>
+        </div>
+
+        <div class="stage" data-game="limbo" hidden>
+          <div class="dnum mono" id="lbRes">1.00×</div>
+          <label class="auto">Target multiplier <input type="text" id="lbT" value="2.00" inputmode="decimal">×</label>
+          <div class="pay" id="lbInfo">Win chance 47.50% · pays 2.00×</div>
+          <div class="msg" id="lbMsg">The result must reach your target. Higher target, higher payout, lower chance. 5% house edge.</div>
+          <div class="actions"><button class="btn primary" id="lbGo" type="button">Play</button></div>
+        </div>
+
+        <div class="stage" data-game="mines" hidden>
+          <div class="mgrid" id="mnGrid"></div>
+          <label class="auto">Mines (1-24) <input type="text" id="mnN" value="3" inputmode="numeric"></label>
+          <div class="msg" id="mnMsg">Reveal safe tiles to raise the multiplier. Cash out before you hit a mine. 5% house edge.</div>
+          <div class="actions"><button class="btn primary" id="mnStart" type="button">Start round</button><button class="btn danger" id="mnCash" type="button" disabled>Cash out</button></div>
+        </div>
+
+        <div class="stage" data-game="hilo" hidden>
+          <div class="cards" id="hlCard"><div class="card back"></div></div>
+          <div class="msg" id="hlMsg">Guess if the next card is higher or lower. Same rank counts as a win. 5% house edge.</div>
+          <div class="actions"><button class="btn" id="hlUp" type="button" disabled>Higher</button><button class="btn" id="hlDown" type="button" disabled>Lower</button></div>
+          <div class="actions"><button class="btn primary" id="hlStart" type="button">Deal</button><button class="btn danger" id="hlCash" type="button" disabled>Cash out</button></div>
         </div>
       </div>
 
@@ -402,6 +433,10 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
     <textarea id="chatPaste" rows="4" placeholder="Paste the DonutSMP chat here" aria-label="In-game chat"></textarea>
     <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn primary small" type="button" id="chatCheck">Check payments</button></div>
     <div class="banknote" id="chatOut" role="status"></div>
+    <h4 class="adminh">Promo codes</h4>
+    <p class="banknote">Pick a code (or leave empty for a random one), the coins it gives and how many players can use it. Each player can use a code once.</p>
+    <div class="bankq"><input id="cdName" type="text" placeholder="CODE (optional)" aria-label="Code" autocomplete="off"><input id="cdAmt" type="text" placeholder="coins: 1m" aria-label="Coins" autocomplete="off"><input id="cdUses" type="text" placeholder="uses: 10" inputmode="numeric" aria-label="Number of uses" autocomplete="off"><button class="btn primary small" type="button" id="cdMake">Create code</button></div>
+    <div class="banknote" id="cdOut" role="status"></div><ul class="banklist" id="cdList"></ul>
     <h4 class="adminh">Give coins</h4>
     <div class="bankq"><input id="giftName" type="text" placeholder="player name" aria-label="Player name" autocomplete="off"><input id="giftAmt" type="text" placeholder="amount: 1m" aria-label="Amount" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Give to player</button><button class="btn small" type="button" id="giftAll">Give to everyone</button></div>
     <div class="banknote" id="giftOut" role="status"></div>
@@ -412,6 +447,39 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 <div class="modal" id="confModal" hidden><div class="mc"><h3>Did you pay?</h3><p id="confTxt"></p><div class="actions"><button class="btn primary" id="confYes" type="button">Yes, I paid</button><button class="btn" id="confNo" type="button">Not yet</button></div></div></div>
 <div class="modal" id="okModal" hidden><div class="mc"><div class="tick">✓</div><h3 id="okTitle">Money add success</h3><p id="okTxt"></p><button class="btn primary" id="okBtn" type="button">Super</button></div></div>
 
+<style>
+/* theme: blue / red / black / white + donuts */
+:root{--bg:#050a1a;--panel:#0b1630;--panel2:#12224a;--line:#1b2c5a;--line2:#2f4a94;--soft:#dbe6ff;--muted:#8aa0d6;--red:#e11d2e;--blue:#2f7bff}
+html,body{background:var(--bg)}
+body{background-image:radial-gradient(900px 500px at 85% -10%,rgba(47,123,255,.28),transparent 60%),radial-gradient(700px 500px at -10% 40%,rgba(225,29,46,.16),transparent 60%),radial-gradient(#13224a 1px,transparent 1px);background-size:auto,auto,18px 18px}
+.wrap{position:relative;z-index:1}
+.mark{background:var(--red);color:#fff;box-shadow:0 0 0 2px #fff inset}
+.bname small{color:#7fb0ff}
+.btn.primary{background:linear-gradient(#3b82f6,#1d4ed8);border-color:#7fb0ff;color:#fff}
+.btn.primary:hover:not(:disabled){background:linear-gradient(#5b9bff,#2563eb);border-color:#fff}
+.btn.danger{border-color:var(--red);color:#ff7a85}
+.tab[aria-selected=true]{background:var(--red);color:#fff}
+.btn.on{background:var(--blue);border-color:#9cc2ff;color:#fff}
+.seg button.on{background:var(--blue);color:#fff}
+.table,.box,.acct,.login,.mc{border-color:var(--line2);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.stage{background:#070f26;border-color:var(--line2)}
+input[type=text],input[type=password],textarea{background:#050a1a;border-color:var(--line2)}
+.broke{background:#2a0a10}
+.dn{position:absolute;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#050a1a 0 19%,#0a1330 20% 23%,transparent 24%),radial-gradient(circle at 35% 28%,#9ac4ff,#2f7bff 55%,#1d4ed8);box-shadow:0 10px 30px rgba(47,123,255,.4),inset 0 -6px 0 rgba(0,0,0,.25)}
+.dn.r{background:radial-gradient(circle,#050a1a 0 19%,#2a0a10 20% 23%,transparent 24%),radial-gradient(circle at 35% 28%,#ff8a93,#e11d2e 55%,#9d0f1c);box-shadow:0 10px 30px rgba(225,29,46,.4),inset 0 -6px 0 rgba(0,0,0,.25)}
+.dn.w{background:radial-gradient(circle,#050a1a 0 19%,#1b2c5a 20% 23%,transparent 24%),radial-gradient(circle at 35% 28%,#fff,#dbe6ff 55%,#9db4e8)}
+.dn::before{content:"";position:absolute;width:9px;height:4px;border-radius:3px;background:#fff;left:20%;top:30%;box-shadow:34px -8px 0 #e11d2e,52px 12px 0 #fff,8px 26px 0 #e11d2e,48px 40px 0 #e11d2e,22px 46px 0 #fff,58px 28px 0 #050a1a}
+.dn.r::before{background:#fff;box-shadow:34px -8px 0 #2f7bff,52px 12px 0 #fff,8px 26px 0 #2f7bff,48px 40px 0 #2f7bff,22px 46px 0 #fff,58px 28px 0 #050a1a}
+.dnbg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.dnbg .dn{opacity:.55}
+.dn.mini{position:relative;flex:none;transform:scale(.42);margin:-26px -28px -26px -26px;opacity:1}
+@media(max-width:700px){.dnbg .dn:nth-child(n+4){display:none}}
+.codebox{display:flex;gap:6px;align-items:center;flex:0 1 300px;min-width:0}
+.codebox[hidden]{display:none!important}
+.codebox input{text-transform:uppercase;font-family:var(--mono);font-weight:700}
+.cdm{font-size:12px;min-height:16px;color:var(--soft);flex-basis:100%}
+</style>
+<div class="dnbg" aria-hidden="true"><span class="dn" style="left:-20px;top:120px;transform:rotate(-20deg) scale(1.1)"></span><span class="dn r" style="right:-26px;top:40%;transform:rotate(25deg) scale(1.3)"></span><span class="dn w" style="left:3%;bottom:-30px;transform:rotate(10deg)"></span><span class="dn r" style="left:46%;top:-40px;transform:rotate(60deg) scale(.8)"></span><span class="dn" style="right:8%;bottom:-20px;transform:rotate(-35deg) scale(.9)"></span></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -561,7 +629,7 @@ $('#flip').addEventListener('click',()=>{
   coin.style.transform='rotateY('+rot+'deg)';
   setTimeout(()=>{
     const won=res===side, name=res?'Tails':'Heads';
-    payout(won?Math.floor(bet*1.96):0,bet,'Coinflip',coinMsg,won?name+'! You won +'+fmt(Math.floor(bet*1.96)-bet):name+'. You lost −'+fmt(bet));
+    payout(won?Math.floor(bet*1.90):0,bet,'Coinflip',coinMsg,won?name+'! You won +'+fmt(Math.floor(bet*1.90)-bet):name+'. You lost −'+fmt(bet));
     setBusy(false); $('#flip').disabled=false;
   },1650);
 });
@@ -616,7 +684,7 @@ $('#crStart').addEventListener('click',()=>{
   if(busy) return;
   const bet=takeBet(crashMsg); if(!bet) return;
   setBusy(true); $('#crStart').disabled=true; $('#crCash').disabled=false; $('#crCash').textContent='Cash out';
-  const r=rnd(); cr.cp=Math.min(1000,Math.max(1,Math.floor(97/(1-r))/100));
+  const r=rnd(); cr.cp=Math.min(1000,Math.max(1,Math.floor(94/(1-r))/100));
   Object.assign(cr,{run:true,bet,m:1,pts:[{t:0,m:1}],dead:false,t0:performance.now()});
   crashMsg.className='msg'; crashMsg.textContent='Climbing…'; multEl.className='mult';
   requestAnimationFrame(crFrame);
@@ -730,7 +798,7 @@ $('#rSpin').addEventListener('click',()=>{
 /* ---------- DICE ---------- */
 const dMsg=$('#dMsg'), dRoll=$('#dRoll'), dMark=$('#dMark');
 function dUpd(){const t=parseFloat($('#dT').value.replace(',','.')), ok=t>=2&&t<=95;
-  $('#dInfo').textContent=ok?('Win under '+t+' · '+(98/t).toFixed(2)+'×'):'Target must be between 2 and 95';
+  $('#dInfo').textContent=ok?('Win under '+t+' · '+(95/t).toFixed(2)+'×'):'Target must be between 2 and 95';
   if(ok) $('#dWin').style.width=t+'%';}
 $('#dT').addEventListener('input',dUpd); dUpd();
 $('#dGo').addEventListener('click',()=>{
@@ -743,11 +811,80 @@ $('#dGo').addEventListener('click',()=>{
   const iv=setInterval(()=>{
     if(k++<14){dRoll.textContent=(rnd()*100).toFixed(2);return;}
     clearInterval(iv); dRoll.textContent=roll.toFixed(2);
-    const win=roll<t, back=win?Math.floor(bet*98/t):0;
+    const win=roll<t, back=win?Math.floor(bet*95/t):0;
     dMark.style.left=roll+'%'; dMark.className='dmark '+(win?'ok':'no');
     payout(back,bet,'Dice',dMsg,win?'Rolled '+roll.toFixed(2)+'. You won +'+fmt(back-bet):'Rolled '+roll.toFixed(2)+'. You lost −'+fmt(bet));
     setBusy(false); $('#dGo').disabled=false;
   },45);
+});
+
+/* ---------- LIMBO / MINES / HI-LO (fair odds, 5% house edge, shown on screen) ---------- */
+const lbMsg=$('#lbMsg'), lbT=()=>parseFloat($('#lbT').value.replace(',','.'));
+$('#lbT').addEventListener('input',()=>{const t=lbT(), ok=t>=1.01&&t<=1000;$('#lbInfo').textContent=ok?('Win chance '+(95/t).toFixed(2)+'% · pays '+t.toFixed(2)+'×'):'Target must be between 1.01 and 1000';});
+$('#lbGo').addEventListener('click',()=>{
+  if(busy) return; const t=lbT();
+  if(!(t>=1.01&&t<=1000)){lbMsg.className='msg lose';lbMsg.textContent='Target must be between 1.01 and 1000.';return;}
+  const bet=takeBet(lbMsg); if(bet===null) return;
+  const res=Math.max(1,Math.floor(95/(1-rnd()))/100), win=res>=t, el=$('#lbRes');
+  el.textContent=res.toFixed(2)+'×'; el.style.color=win?'var(--good)':'var(--bad)';
+  const back=win?Math.floor(bet*t):0;
+  payout(back,bet,'Limbo',lbMsg,win?'Rolled '+res.toFixed(2)+'×. You won +'+fmt(back-bet):'Rolled '+res.toFixed(2)+'×. You lost −'+fmt(bet));
+});
+const mn={on:false,bet:0,mines:new Set(),open:0,n:3,mult:1}, mnMsg=$('#mnMsg'), mnTiles=[];
+const mnMult=(k,n)=>{let m=.95;for(let i=0;i<k;i++)m*=(25-i)/(25-n-i);return m;};
+for(let i=0;i<25;i++){const b=document.createElement('button');b.type='button';b.className='mt';b.disabled=true;b.setAttribute('aria-label','Tile '+(i+1));b.onclick=()=>mnPick(i);mnTiles.push(b);$('#mnGrid').append(b);}
+function mnEnd(){mn.on=false;setBusy(false);$('#mnStart').disabled=false;$('#mnCash').disabled=true;$('#mnCash').textContent='Cash out';mnTiles.forEach(t=>t.disabled=true);}
+$('#mnStart').addEventListener('click',()=>{
+  if(busy) return; const n=parseInt($('#mnN').value,10);
+  if(!(n>=1&&n<=24)){mnMsg.className='msg lose';mnMsg.textContent='Mines must be between 1 and 24.';return;}
+  const bet=takeBet(mnMsg); if(bet===null) return;
+  const idx=[...Array(25).keys()]; for(let i=24;i>0;i--){const j=pick(i+1);[idx[i],idx[j]]=[idx[j],idx[i]];}
+  Object.assign(mn,{on:true,bet,n,open:0,mult:1,mines:new Set(idx.slice(0,n))});
+  mnTiles.forEach(t=>{t.disabled=false;t.className='mt';t.textContent='';});
+  setBusy(true);$('#mnStart').disabled=true;mnMsg.className='msg';mnMsg.textContent='Pick a tile. Next: '+mnMult(1,n).toFixed(2)+'×';
+});
+function mnPick(i){
+  if(!mn.on||mnTiles[i].classList.contains('safe')) return;
+  if(mn.mines.has(i)){
+    mnTiles.forEach((t,k)=>{if(mn.mines.has(k)){t.className='mt bomb';t.textContent='✹';}});
+    payout(0,mn.bet,'Mines',mnMsg,'Boom! You lost −'+fmt(mn.bet)); mnEnd(); return;
+  }
+  mnTiles[i].className='mt safe'; mnTiles[i].textContent='◆'; mnTiles[i].disabled=true;
+  mn.open++; mn.mult=mnMult(mn.open,mn.n);
+  $('#mnCash').disabled=false; $('#mnCash').textContent='Cash out '+fmt(Math.floor(mn.bet*mn.mult));
+  mnMsg.className='msg'; mnMsg.textContent=mn.mult.toFixed(2)+'×';
+  if(mn.open===25-mn.n) mnCash();
+}
+function mnCash(){
+  if(!mn.on||!mn.open) return; const win=Math.floor(mn.bet*mn.mult);
+  payout(win,mn.bet,'Mines',mnMsg,'Cashed out at '+mn.mult.toFixed(2)+'×. '+(win>mn.bet?'You won +'+fmt(win-mn.bet):'You lost −'+fmt(mn.bet-win)));
+  mnEnd();
+}
+$('#mnCash').addEventListener('click',mnCash);
+const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'], hl={on:false,bet:0,r:0,mult:1,k:0}, hlMsg=$('#hlMsg');
+function hlShow(r){const s=['♠','♥','♦','♣'][pick(4)], c=document.createElement('div');c.className='card'+((s==='♥'||s==='♦')?' red':'');c.innerHTML='<span></span><span class="s"></span>';c.firstChild.textContent=RK[r];c.lastChild.textContent=s;$('#hlCard').replaceChildren(c);}
+function hlUi(){
+  const pu=(13-hl.r)/13, pd=(hl.r+1)/13;
+  $('#hlUp').textContent='Higher or same · '+(.95/pu).toFixed(2)+'×'; $('#hlDown').textContent='Lower or same · '+(.95/pd).toFixed(2)+'×';
+  $('#hlUp').disabled=!hl.on||pu>=1; $('#hlDown').disabled=!hl.on||pd>=1;
+  $('#hlCash').disabled=!hl.on||hl.k<1; $('#hlCash').textContent=hl.k?'Cash out '+fmt(Math.floor(hl.bet*hl.mult)):'Cash out';
+}
+function hlEnd(){hl.on=false;setBusy(false);$('#hlStart').disabled=false;hlUi();}
+$('#hlStart').addEventListener('click',()=>{
+  if(busy) return; const bet=takeBet(hlMsg); if(bet===null) return;
+  Object.assign(hl,{on:true,bet,r:pick(13),mult:1,k:0}); hlShow(hl.r); setBusy(true); $('#hlStart').disabled=true;
+  hlMsg.className='msg'; hlMsg.textContent='Higher or lower?'; hlUi();
+});
+function hlGuess(up){
+  if(!hl.on) return; const p=up?(13-hl.r)/13:(hl.r+1)/13, nr=pick(13), win=up?nr>=hl.r:nr<=hl.r;
+  hlShow(nr);
+  if(!win){payout(0,hl.bet,'Hi-Lo',hlMsg,'Wrong. You lost −'+fmt(hl.bet));hl.r=nr;hlEnd();return;}
+  hl.mult*=.95/p; hl.k++; hl.r=nr; hlMsg.className='msg'; hlMsg.textContent='Correct! '+hl.mult.toFixed(2)+'×'; hlUi();
+}
+$('#hlUp').addEventListener('click',()=>hlGuess(true)); $('#hlDown').addEventListener('click',()=>hlGuess(false));
+$('#hlCash').addEventListener('click',()=>{
+  if(!hl.on||!hl.k) return; const win=Math.floor(hl.bet*hl.mult);
+  payout(win,hl.bet,'Hi-Lo',hlMsg,'Cashed out at '+hl.mult.toFixed(2)+'×. '+(win>hl.bet?'You won +'+fmt(win-hl.bet):'You lost −'+fmt(hl.bet-win))); hlEnd();
 });
 
 /* ---------- login / session ---------- */
@@ -933,7 +1070,42 @@ async function checkChat(){
   $('#chatCheck').disabled=false;
 }
 $('#chatCheck').addEventListener('click',checkChat);
+/* ---------- promo codes ---------- */
+const cdOf=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,24);
+$('#codeForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const m=$('#codeMsg'), code=cdOf($('#codeIn').value);
+  if(!code){m.textContent='Enter a code.';return;} if(!fb||!uid){m.textContent='Not connected.';return;}
+  const ref=fb.db.collection('codes').doc(code), rr=ref.collection('redeemed').doc(uid);
+  try{
+    const amt=await fb.db.runTransaction(async tx=>{
+      const d=await tx.get(ref); if(!d.exists) throw new Error('nocode'); const c=d.data();
+      if((c.uses||0)>=c.maxUses) throw new Error('used');
+      if((await tx.get(rr)).exists) throw new Error('already');
+      tx.update(ref,{uses:(c.uses||0)+1}); tx.set(rr,{name:me().name,ts:Date.now()}); return c.amount;
+    });
+    const p=me(); p.balance+=amt; persist(); renderWallet(1); logHand('Code',amt); $('#codeIn').value=''; m.textContent='';
+    showOk(amt,'Code redeemed','+'+fmt(amt)+' coins were added to your account.');
+  }catch(err){const c=String(err&&err.message);m.textContent=c==='nocode'?'This code does not exist.':c==='used'?'This code has no uses left.':c==='already'?'You already used this code.':'Could not redeem the code.';}
+});
+$('#cdMake').addEventListener('click',async()=>{
+  const o=$('#cdOut'), amt=parseAmt($('#cdAmt').value), n=parseInt($('#cdUses').value,10);
+  let code=cdOf($('#cdName').value); if(!code) code=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
+  if(!fb||!isOwner){o.textContent='Only staff can create codes.';return;}
+  if(!Number.isSafeInteger(amt)||amt<1){o.textContent='Enter the coins, e.g. 1m.';return;}
+  if(!(n>=1&&n<=100000)){o.textContent='Enter how many uses, e.g. 10.';return;}
+  try{await fb.db.collection('codes').doc(code).set({amount:amt,maxUses:n,uses:0,ts:Date.now()});o.textContent='Created: '+code+' · '+fmt(amt)+' · '+n+' uses';$('#cdName').value='';}
+  catch(err){o.textContent='Error: '+((err&&err.code)||err);}
+});
+function listCodes(db){
+  db.collection('codes').orderBy('ts','desc').limit(50).onSnapshot(snap=>{
+    const ul=$('#cdList'); ul.innerHTML='';
+    if(snap.empty){const li=document.createElement('li');li.textContent='No codes yet.';ul.append(li);return;}
+    snap.docs.forEach(d=>{const c=d.data(), b=document.createElement('button');b.className='btn small danger';b.type='button';b.textContent='Delete';b.onclick=()=>d.ref.delete().catch(()=>{});
+      ul.append(mkLi(d.id+' · '+fmt(c.amount)+' · '+(c.uses||0)+'/'+c.maxUses+' used',[b]));});
+  },()=>{});
+}
 function startDeposits(db){
+  if(isOwner) listCodes(db);
   depCol=db.collection('deposits'); decCol=db.collection('decisions'); seenCol=db.collection('seen');
   const refresh=()=>{myDeps=allDeps.filter(r=>r.uid===U()); renderBank();};
   const dq=isOwner?depCol.orderBy('ts','desc').limit(200):depCol.where('uid','==',U()).limit(200);
@@ -962,7 +1134,7 @@ function startDeposits(db){
   },()=>{});
 }
 function showGame(){
-  $('#login').hidden=true; $('#game').hidden=false; $('#who').hidden=false;
+  $('#login').hidden=true; $('#game').hidden=false; $('#who').hidden=false; $('#codeForm').hidden=false;
   $('#pname').textContent=me().name;
   [()=>renderWallet(0),renderLedger,renderBoard,renderBank,startLive].forEach(f=>{try{const r=f(); if(r&&r.catch) r.catch(()=>{});}catch(e){console.error(e);}});
 }
@@ -1040,12 +1212,26 @@ async function startLive(){
   dbx=await useCap('db');
   if(!dbx){note.textContent='Chat and the shared leaderboard are unavailable right now.';return;}
   const col=dbx.collection('chat'); scoresCol=dbx.collection('scores');
+  /* players online: every open tab writes a heartbeat; anyone seen in the last 90s counts as online */
+  const presCol=dbx.collection('presence'); let presRows=[];
+  const beat=()=>{if(uid&&me()) presCol.doc(uid).set({name:me().name,ts:Date.now()}).catch(()=>{});};
+  const drawPres=()=>{
+    const cut=Date.now()-90000, seen=new Map();
+    presRows.filter(r=>r.ts>cut&&r.name).forEach(r=>seen.set(r.id,{name:safeName(r.name),me:r.id===uid}));
+    const list=[...seen.values()]; if(!list.length&&me()) list.push({name:me().name,me:true});
+    $('#onlineN').textContent=list.length;
+    const pl=$('#plist'); pl.innerHTML='';
+    list.forEach(x=>{const d=document.createElement('span');d.textContent=x.name+(x.me?' (you)':'');pl.append(d);});
+  };
+  beat(); setInterval(beat,30000); setInterval(drawPres,15000);
+  presCol.orderBy('ts','desc').limit(100).onSnapshot(snap=>{presRows=snap.docs.map(d=>Object.assign({id:d.id},d.data()));drawPres();},err=>{console.error('presence',err);});
+  window.addEventListener('pagehide',()=>{try{if(uid) presCol.doc(uid).delete();}catch(e){}});
   let loadT=setTimeout(()=>{note.textContent='Cannot reach the chat right now.';},10000);
   col.orderBy('ts','desc').limit(60).onSnapshot(snap=>{
     clearTimeout(loadT);
     if(!snap.metadata.fromCache) note.textContent=canWrite?'Messages older than 7 days are deleted.':'You have read-only access to the chat.';
     renderChat(snap.docs.map(d=>Object.assign({id:d.id},d.data())).reverse(),col);
-  },()=>{clearTimeout(loadT);note.textContent='The chat can no longer be read.';});
+  },err=>{clearTimeout(loadT);console.error('chat',err);note.textContent='Chat error: '+((err&&err.code)||'unknown')+(err&&err.code==='permission-denied'?' (publish the Firestore rules)':'');});
   scoresCol.orderBy('bal','desc').limit(10).onSnapshot(snap=>{
     sharedBoard=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.bal==='number'&&r.name);
     renderBoard();
@@ -1058,13 +1244,13 @@ async function startLive(){
     try{
       await col.add({n:me().name,t:text,ts:Date.now()});
       if(Math.random()<0.12){const old=await col.where('ts','<',Date.now()-7*864e5).limit(40).get(); old.docs.forEach(d=>col.doc(d.id).delete().catch(()=>{}));}
-    }catch(err){note.textContent='The message was not sent.';}
+    }catch(err){console.error('chat send',err);note.textContent='Message not sent: '+((err&&err.code)||'unknown');}
   });
   try{dbx.collection('users').doc(uid).set({name:me().name,k:me().name.toLowerCase()});}catch(e){}
   pushScore(); startDeposits(dbx);
 }
 
-$('#logout').addEventListener('click',async()=>{try{if(fb) await fb.auth.signOut();}catch(e){} location.reload();});
+$('#logout').addEventListener('click',async()=>{try{if(fb&&dbx&&uid) await dbx.collection('presence').doc(uid).delete();}catch(e){} try{if(fb) await fb.auth.signOut();}catch(e){} location.reload();});
 async function gift(all){
   const out=$('#giftOut'), a=parseAmt($('#giftAmt').value), nm=$('#giftName').value.replace(/^@/,'').trim().toLowerCase();
   if(!fb||!decCol||!isStaffEmail(authEmail)){out.textContent='Only staff can give coins.';return;}
