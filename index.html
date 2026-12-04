@@ -1370,6 +1370,8 @@ function rainWatchJoins(){
 }
 async function rainJoin(){
   if(!rainOpen()||!uid) return;
+  if(!(await humanCheck())){cNote('Verification cancelled. You did not join.');return;}
+  if(!rainOpen()){cNote('The rain already ended.');return;}
   try{await rainDb.collection('rain').doc('current').collection('joins').doc(uid).set({rid:rainCur.rid,name:me().name,ts:Date.now()}); cNote('You joined the rain.');}
   catch(e){cNote('Could not join: '+((e&&e.code)||'error'));}
 }
