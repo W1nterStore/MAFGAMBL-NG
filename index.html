@@ -190,6 +190,12 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 .bankstatus{color:var(--soft)}
 .banklist .adm{display:flex;gap:6px;flex-wrap:wrap}
 .adminh{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+.badge{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--bad);color:#000;font-size:12px;text-align:center}
+.badge.zero{background:var(--line2);color:var(--soft)}
+#openStaff.alert{border-color:var(--bad);animation:pulse2 1s ease-in-out infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 5px rgba(255,107,107,.25)}}
+.toast{position:fixed;right:16px;bottom:16px;z-index:80;max-width:320px;background:var(--panel);border:1px solid var(--bad);border-radius:12px;padding:12px 14px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.7);cursor:pointer}
+.toast[hidden]{display:none!important}
 .tick{width:64px;height:64px;border-radius:50%;background:var(--good);color:#06210f;display:grid;place-items:center;font-size:36px;font-weight:900;margin:0 auto 12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -207,6 +213,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
         <div class="btns">
           <button class="btn small primary" id="openDep" type="button">Depune</button>
           <button class="btn small" id="openWd" type="button">Retrage</button>
+          <button class="btn small" id="openStaff" type="button" hidden>Panou <b class="badge zero" id="staffBadge">0</b></button>
           <button class="btn small" id="logout" type="button">Ieși</button>
         </div>
       </div>
@@ -377,16 +384,27 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 
   <div class="bankstat" id="bankMsg" role="status">Alege o operațiune.</div>
   <ul class="banklist" id="bankList"><li>Nicio operațiune încă.</li></ul>
-  <div id="adminBox" hidden><h4 class="adminh">Admin · verificare plăți</h4>
-    <p class="banknote">Copiază chatul din joc de pe contul mafia69hz (liniile cu „X ți-a trimis $Y”) și lipește-l aici. Fiecare cerere în așteptare se confirmă doar dacă găsește numele și suma exactă.</p>
+</div></div>
+
+<div class="modal" id="staffModal" hidden><div class="mc wide" role="dialog" aria-label="Panou staff">
+  <button class="x" id="staffClose" type="button" aria-label="Închide">×</button>
+  <h3>Panou staff</h3>
+  <div class="bankstat" id="staffStats">—</div>
+  <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn small" type="button" id="notifBtn">Activează alertele (sunet + notificări)</button></div>
+  <div id="adminBox" hidden>
+    <h4 class="adminh">Cereri în așteptare</h4><ul class="banklist" id="adminList"></ul>
+    <h4 class="adminh">Istoric recent</h4><ul class="banklist" id="staffHist"></ul>
+    <h4 class="adminh">Verificare plăți din chat</h4>
+    <p class="banknote">Copiază chatul din joc de pe contul mafia69hz (liniile cu „X ți-a trimis $Y”) și lipește-l aici. Fiecare depunere în așteptare se confirmă doar dacă găsește numele și suma exactă.</p>
     <textarea id="chatPaste" rows="4" placeholder="Lipește chatul din DonutSMP aici" aria-label="Chat din joc"></textarea>
     <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn primary small" type="button" id="chatCheck">Verifică plățile</button></div>
     <div class="banknote" id="chatOut" role="status"></div>
     <h4 class="adminh">Dă monede</h4>
     <div class="bankq"><input id="giftName" type="text" placeholder="nume jucător" aria-label="Nume jucător" autocomplete="off"><input id="giftAmt" type="text" placeholder="sumă: 1m" aria-label="Sumă" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Dă jucătorului</button><button class="btn small" type="button" id="giftAll">Dă tuturor</button></div>
     <div class="banknote" id="giftOut" role="status"></div>
-    <h4 class="adminh">Cereri în așteptare</h4><ul class="banklist" id="adminList"></ul></div>
+  </div>
 </div></div>
+<div class="toast" id="toast" role="alert" hidden></div>
 
 <div class="modal" id="confModal" hidden><div class="mc"><h3>Ai dat pay?</h3><p id="confTxt"></p><div class="actions"><button class="btn primary" id="confYes" type="button">Da, am dat pay</button><button class="btn" id="confNo" type="button">Încă nu</button></div></div></div>
 <div class="modal" id="okModal" hidden><div class="mc"><div class="tick">✓</div><h3 id="okTitle">Money add success</h3><p id="okTxt"></p><button class="btn primary" id="okBtn" type="button">Super</button></div></div>
@@ -400,6 +418,8 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 /* >>> LIPEȘTE AICI configurarea din Firebase (Project settings > Your apps) <<< */
 const FIREBASE_CONFIG={apiKey:"PASTE_API_KEY",authDomain:"PASTE_AUTH_DOMAIN",projectId:"PASTE_PROJECT_ID",storageBucket:"PASTE_STORAGE_BUCKET",messagingSenderId:"PASTE_SENDER_ID",appId:"PASTE_APP_ID"};
 const STAFF='mafia69hz';
+const STAFF_EMAILS=[STAFF+'@maf.local','robertomihalache266@gmail.com'];
+const isStaffEmail=e=>STAFF_EMAILS.includes(String(e||'').toLowerCase());
 let fb=null, authEmail='';
 try{ if(window.firebase&&!/PASTE/.test(FIREBASE_CONFIG.apiKey)){ firebase.initializeApp(FIREBASE_CONFIG); fb={auth:firebase.auth(),db:firebase.firestore()}; } }catch(e){console.error(e);}
 const KEY='maf-donutsmp-gambling-v1', BANKKEY='maf-donutsmp-bank-deposits-v1', START=1000000;
@@ -744,6 +764,7 @@ async function copyText(t){
   try{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}
 }
 function mkLi(left,right){const li=document.createElement('li'),l=document.createElement('span'),r=document.createElement('span');l.textContent=left;r.className='bankstatus';if(typeof right==='string')r.textContent=right;else r.append(...right);li.append(l,r);return li;}
+const paidOut=u=>allDeps.filter(x=>x.uid===u&&isWd(x)&&stOf(x)==='approved').reduce((s,x)=>s+(x.amount||0),0);
 const paidBy=u=>allDeps.filter(x=>x.uid===u&&!isWd(x)&&stOf(x)==='approved').reduce((s,x)=>s+(x.amount||0),0);
 function renderBank(){
   if(!me()) return;
@@ -761,7 +782,7 @@ function renderBank(){
       let left;
       if(isWd(r)){
         const cmd='/pay '+r.name+' '+shortAmt(r.amount);
-        left='Retragere · '+r.name+' · '+fmt(r.amount)+' · a depus în total '+fmt(paidBy(r.uid));
+        left='Retragere · '+r.name+' · '+fmt(r.amount)+' · depus în total '+fmt(paidBy(r.uid))+' · retras deja '+fmt(paidOut(r.uid));
         const cp=mk('Copiază /pay','',async()=>{cp.textContent=(await copyText(cmd))?'Copiat ✓':cmd;});
         w.append(cp,mk('Plătit','primary',()=>setDep(r,'approved')),mk('Respinge','',()=>setDep(r,'rejected')));
       }else{
@@ -770,12 +791,43 @@ function renderBank(){
       }
       al.append(mkLi(left,[w]));
     });
+    const hl=$('#staffHist'); hl.innerHTML='';
+    const done=allDeps.filter(x=>stOf(x)!=='pending').slice(0,12);
+    if(!done.length){const li=document.createElement('li');li.textContent='Nimic încă.';hl.append(li);}
+    done.forEach(x=>hl.append(mkLi((isWd(x)?'Retragere · ':'Depunere · ')+x.name+' · '+fmt(x.amount)+' · '+tfmt(x.ts),stLabel(x))));
   }
+  updateStaff();
+}
+const baseTitle=document.title; let actx=null, toastT=null;
+function updateStaff(){
+  const on=!!(isOwner&&depCol), btn=$('#openStaff'); btn.hidden=!on; if(!on) return;
+  const pend=allDeps.filter(x=>stOf(x)==='pending'), pd=pend.filter(x=>!isWd(x)), pw=pend.filter(isWd);
+  const b=$('#staffBadge'); b.textContent=pend.length; b.classList.toggle('zero',!pend.length); btn.classList.toggle('alert',pend.length>0);
+  const sum=a=>a.reduce((t,x)=>t+(x.amount||0),0);
+  $('#staffStats').textContent='În așteptare: '+pd.length+' depuneri ('+fmt(sum(pd))+') · '+pw.length+' retrageri ('+fmt(sum(pw))+')';
+  document.title=pend.length?'('+pend.length+') cereri · '+baseTitle:baseTitle;
+}
+document.addEventListener('pointerdown',()=>{try{if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();}catch(e){}});
+function beep(){try{if(!actx) return; [0,.22].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i?1100:820;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.start(t);o.stop(t+.22);});}catch(e){}}
+function staffAlert(r){
+  const txt=(isWd(r)?'Retragere nouă: ':'Depunere nouă: ')+r.name+' · '+fmt(r.amount);
+  beep();
+  const t=$('#toast'); t.textContent=txt; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{t.hidden=true;},9000);
+  t.onclick=()=>{t.hidden=true;$('#staffModal').hidden=false;renderBank();};
+  try{if('Notification' in window&&Notification.permission==='granted') new Notification('MAF · '+txt);}catch(e){}
 }
 function setDep(r,st,by){if(!decCol)return Promise.resolve(); return decCol.doc(r.id).set({uid:r.uid,name:r.name,kind:isWd(r)?'withdraw':'deposit',amount:r.amount,status:st,ts:Date.now(),by:by||'owner'}).catch(()=>{});}
 function showOk(a,title,txt){$('#okTitle').textContent=title||'Money add success';$('#okTxt').textContent=txt||('+'+fmt(a)+' monede au fost adăugate în contul tău.');$('#okModal').hidden=false;}
 $('#okBtn').addEventListener('click',()=>{$('#okModal').hidden=true;});
 
+/* staff panel */
+$('#openStaff').addEventListener('click',()=>{$('#staffModal').hidden=false;renderBank();});
+$('#staffClose').addEventListener('click',()=>{$('#staffModal').hidden=true;});
+$('#staffModal').addEventListener('click',e=>{if(e.target.id==='staffModal') $('#staffModal').hidden=true;});
+$('#notifBtn').addEventListener('click',async()=>{
+  try{if('Notification' in window){const p=await Notification.requestPermission();$('#notifBtn').textContent=p==='granted'?'Alerte active ✓':'Notificările sunt blocate în browser';}else $('#notifBtn').textContent='Fără notificări în browser (sunetul merge)';}catch(e){}
+  beep();
+});
 /* bank modal */
 function bankTab(p){
   $$('#bankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
@@ -786,7 +838,7 @@ $('#openDep').addEventListener('click',()=>openBank('dep'));
 $('#openWd').addEventListener('click',()=>openBank('wd'));
 $('#bankClose').addEventListener('click',()=>{$('#bankModal').hidden=true;});
 $('#bankModal').addEventListener('click',e=>{if(e.target.id==='bankModal') $('#bankModal').hidden=true;});
-document.addEventListener('keydown',e=>{if(e.key==='Escape') $('#bankModal').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#bankModal').hidden=true;$('#staffModal').hidden=true;}});
 $('#bankTabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]'); if(b) bankTab(b.dataset.p);});
 
 /* deposit */
@@ -877,10 +929,14 @@ $('#chatCheck').addEventListener('click',checkChat);
 function startDeposits(db){
   depCol=db.collection('deposits'); decCol=db.collection('decisions'); seenCol=db.collection('seen');
   const refresh=()=>{myDeps=allDeps.filter(r=>r.uid===U()); renderBank();};
-  depCol.orderBy('ts','desc').limit(200).onSnapshot(snap=>{
-    allDeps=snap.docs.map(d=>Object.assign({id:d.id},d.data())); refresh();
+  const dq=isOwner?depCol.orderBy('ts','desc').limit(200):depCol.where('uid','==',U()).limit(200);
+  let firstDep=true;
+  dq.onSnapshot(snap=>{
+    allDeps=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    if(isOwner&&!firstDep) snap.docChanges().forEach(ch=>{if(ch.type==='added'){const r=ch.doc.data(); if(r&&r.status==='pending'&&r.uid!==U()) staffAlert(r);}});
+    firstDep=false; refresh();
   },()=>{});
-  decCol.orderBy('ts','desc').limit(400).onSnapshot(snap=>{
+  (isOwner?decCol.orderBy('ts','desc').limit(400):decCol.where('uid','==',U()).limit(400)).onSnapshot(snap=>{
     snap.docs.forEach(d=>{decMap[d.id]=d.data();});
     const p=me(); p.credited=p.credited||[];
     snap.docs.forEach(d=>{
@@ -905,11 +961,12 @@ function showGame(){
 }
 function showLogin(){$('#login').hidden=false;$('#game').hidden=true;$('#who').hidden=true;}
 async function doAuth(create){
-  const err=$('#loginErr'), n=$('#name').value.replace(/^@/,'').replace(/\s+/g,'').trim(), pw=$('#pass').value;
+  const err=$('#loginErr'), raw=$('#name').value.replace(/^@/,'').replace(/\s+/g,'').trim(), pw=$('#pass').value, isMail=raw.includes('@'), n=isMail?STAFF:raw;
   if(!fb){err.textContent='Site-ul nu e conectat încă la Firebase (lipsește configurarea din cod).';return;}
   if(!/^[A-Za-z0-9_.]{3,16}$/.test(n)){err.textContent='Numele de Minecraft are 3–16 caractere: litere, cifre, _ sau punct.';return;}
   if(pw.length<6){err.textContent='Parola are minim 6 caractere.';return;}
-  err.textContent=''; const email=n.toLowerCase()+'@maf.local';
+  if(isMail&&!isStaffEmail(raw)){err.textContent='Emailul ăsta nu e de staff. Folosește doar numele de Minecraft.';return;}
+  err.textContent=''; const email=isMail?raw.toLowerCase():n.toLowerCase()+'@maf.local';
   try{ if(create) await fb.auth.createUserWithEmailAndPassword(email,pw); else await fb.auth.signInWithEmailAndPassword(email,pw); }
   catch(ex){
     const c=(ex&&ex.code)||'';
@@ -927,7 +984,7 @@ $('#regBtn').addEventListener('click',()=>doAuth(true));
 const useCap=async n=>{
   if(!fb) return null;
   if(n==='db') return fb.db;
-  if(n==='user') return {id:async()=>uid,isOwner:async()=>authEmail===STAFF+'@maf.local',can:async()=>true};
+  if(n==='user') return {id:async()=>uid,isOwner:async()=>isStaffEmail(authEmail),can:async()=>true};
   return null;
 };
 let liveStarted=false, dbx=null, scoresCol=null, lastPushed=null, pushT=null, isOwner=false;
@@ -1003,7 +1060,7 @@ async function startLive(){
 $('#logout').addEventListener('click',async()=>{try{if(fb) await fb.auth.signOut();}catch(e){} location.reload();});
 async function gift(all){
   const out=$('#giftOut'), a=parseAmt($('#giftAmt').value), nm=$('#giftName').value.replace(/^@/,'').trim().toLowerCase();
-  if(!fb||!decCol||authEmail!==STAFF+'@maf.local'){out.textContent='Doar staff-ul poate da monede.';return;}
+  if(!fb||!decCol||!isStaffEmail(authEmail)){out.textContent='Doar staff-ul poate da monede.';return;}
   if(!Number.isSafeInteger(a)||a<1){out.textContent='Scrie o sumă validă, ex: 1m.';return;}
   if(!all&&!nm){out.textContent='Scrie numele jucătorului.';return;}
   try{
@@ -1019,7 +1076,7 @@ if(fb){
   fb.auth.onAuthStateChanged(u=>{
     if(!u){showLogin();return;}
     uid=u.uid; authEmail=u.email||'';
-    const n=authEmail.split('@')[0], k=n.toLowerCase();
+    const n=authEmail.toLowerCase()==='robertomihalache266@gmail.com'?STAFF:authEmail.split('@')[0], k=n.toLowerCase();
     if(!store.profiles[k]) store.profiles[k]={name:n,balance:START,history:[]};
     store.current=k; persist(); showGame();
   });
