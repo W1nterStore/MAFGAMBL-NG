@@ -260,6 +260,8 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           <button class="tab" role="tab" data-g="limbo" aria-selected="false">Limbo</button>
           <button class="tab" role="tab" data-g="mines" aria-selected="false">Mines</button>
           <button class="tab" role="tab" data-g="hilo" aria-selected="false">Hi-Lo</button>
+          <button class="tab" role="tab" data-g="rps" aria-selected="false">Rock Paper Scissors</button>
+          <button class="tab" role="tab" data-g="plinko" aria-selected="false">Plinko</button>
         </div>
 
         <div class="betbar" id="betbar">
@@ -353,6 +355,24 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           <label class="auto">Mines (1-24) <input type="text" id="mnN" value="3" inputmode="numeric"></label>
           <div class="msg" id="mnMsg">Reveal safe tiles to raise the multiplier. Cash out before you hit a mine. 5% house edge.</div>
           <div class="actions"><button class="btn primary" id="mnStart" type="button">Start round</button><button class="btn danger" id="mnCash" type="button" disabled>Cash out</button></div>
+        </div>
+
+        <div class="stage" data-game="rps" hidden>
+          <div class="dnum mono" id="rpsRes">✊ vs ✋</div>
+          <div class="sides" id="rpsPick">
+            <button class="btn on" data-p="0" type="button">✊ Rock</button>
+            <button class="btn" data-p="1" type="button">✋ Paper</button>
+            <button class="btn" data-p="2" type="button">✌️ Scissors</button>
+          </div>
+          <div class="msg" id="rpsMsg">Beat the house to win 1.85×. A tie returns your bet.</div>
+          <div class="actions"><button class="btn primary" id="rpsGo" type="button">Play</button></div>
+        </div>
+
+        <div class="stage" data-game="plinko" hidden>
+          <div class="dnum mono" id="plRes">–</div>
+          <div class="sides" id="plSlots" style="flex-wrap:wrap"></div>
+          <div class="msg" id="plMsg">The ball drops through 8 rows and lands in a slot. Edge slots pay the most.</div>
+          <div class="actions"><button class="btn primary" id="plGo" type="button">Drop ball</button></div>
         </div>
 
         <div class="stage" data-game="hilo" hidden>
@@ -1106,7 +1126,9 @@ const GAMES=[
  {g:'dice',n:'Dice',s:'Pick your odds',i:'🎲',c:'instant',bg:'#2f7bff,#0b1630'},
  {g:'limbo',n:'Limbo',s:'Up to 1000×',i:'🌠',c:'mult instant',bg:'#1d4ed8,#050a1a'},
  {g:'mines',n:'Mines',s:'Avoid the bombs',i:'💣',c:'mult',bg:'#1b2c5a,#e11d2e'},
- {g:'hilo',n:'Hi-Lo',s:'Higher or lower',i:'🃏',c:'cards mult',bg:'#e11d2e,#1d4ed8'}];
+ {g:'hilo',n:'Hi-Lo',s:'Higher or lower',i:'🃏',c:'cards mult',bg:'#e11d2e,#1d4ed8'},
+ {g:'rps',n:'Rock Paper Scissors',s:'1.85× payout',i:'✊',c:'instant',bg:'#14532d,#050a1a'},
+ {g:'plinko',n:'Plinko',s:'Up to 5.6×',i:'🔻',c:'mult instant',bg:'#9d174d,#1a0a10'}];
 const lobCat={v:'all',q:''}, tbl=$('.table');
 GAMES.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='gcard';b.dataset.g=x.g;b.dataset.c=x.c;b.dataset.n=x.n.toLowerCase();
   b.style.setProperty('--g','linear-gradient(160deg,'+x.bg+')');
@@ -1117,6 +1139,30 @@ function lobFilter(){$$('#ggrid .gcard').forEach(c=>{c.hidden=!((lobCat.v==='all
 $('#lobFil').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b) return;$$('#lobFil button').forEach(x=>x.classList.toggle('on',x===b));lobCat.v=b.dataset.c;lobFilter();});
 $('#lobSearch').addEventListener('input',e=>{lobCat.q=e.target.value.trim().toLowerCase();lobFilter();});
 $('#backLobby').addEventListener('click',()=>{if(busy) return;tbl.classList.add('inlobby');});
+
+/* ---------- ROCK PAPER SCISSORS ---------- */
+let rpsP=0; const rpsMsg=$('#rpsMsg'), RPSI=['✊','✋','✌️'], RPSN=['Rock','Paper','Scissors'];
+$('#rpsPick').addEventListener('click',e=>{const b=e.target.closest('[data-p]'); if(!b||busy) return;
+  rpsP=+b.dataset.p; $$('#rpsPick .btn').forEach(x=>x.classList.toggle('on',x===b));});
+$('#rpsGo').addEventListener('click',()=>{
+  if(busy) return; const bet=takeBet(rpsMsg); if(bet===null) return;
+  const h=Math.floor(rnd()*3), r=(rpsP-h+3)%3; /* 0 tie, 1 win, 2 lose */
+  $('#rpsRes').textContent=RPSI[rpsP]+' vs '+RPSI[h];
+  if(r===0) payout(bet,bet,'Rock Paper Scissors',rpsMsg,'Tie: both chose '+RPSN[h]+'. Bet returned.');
+  else if(r===1){const back=Math.floor(bet*1.85); payout(back,bet,'Rock Paper Scissors',rpsMsg,RPSN[rpsP]+' beats '+RPSN[h]+'. You won +'+fmt(back-bet));}
+  else payout(0,bet,'Rock Paper Scissors',rpsMsg,RPSN[h]+' beats '+RPSN[rpsP]+'. You lost −'+fmt(bet));
+});
+
+/* ---------- PLINKO ---------- */
+const PLM=[5.6,2,1,1,.5,1,1,2,5.6], plMsg=$('#plMsg'), plEls=[];
+PLM.forEach(m=>{const d=document.createElement('div');d.className='btn small';d.style.minWidth='54px';d.textContent=m+'×';plEls.push(d);$('#plSlots').append(d);});
+$('#plGo').addEventListener('click',()=>{
+  if(busy) return; const bet=takeBet(plMsg); if(bet===null) return;
+  let k=0; for(let i=0;i<8;i++) if(rnd()<.5) k++;
+  plEls.forEach((d,i)=>d.classList.toggle('on',i===k));
+  const m=PLM[k], back=Math.floor(bet*m); $('#plRes').textContent=m+'×';
+  payout(back,bet,'Plinko',plMsg,'Landed on '+m+'×. '+(back>bet?'You won +'+fmt(back-bet):back===bet?'Bet returned.':'You lost −'+fmt(bet-back)));
+});
 
 /* ---------- promo codes ---------- */
 const cdOf=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,24);
