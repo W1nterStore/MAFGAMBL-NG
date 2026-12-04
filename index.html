@@ -430,6 +430,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 
   <div id="paneWd" hidden>
     <p class="banknote">The amount is deducted from your account immediately. <b>mafia69hz</b> sends you /pay in game after checking. If the request is rejected, the coins are returned.</p>
+    <div class="banknote" id="wagerInfo" role="status"></div>
     <div class="bankq" id="wdQuick">
       <button class="btn small" type="button" data-a="1m">1M</button>
       <button class="btn small" type="button" data-a="2m">2M</button>
@@ -610,7 +611,7 @@ function takeBet(msgEl){
   const p=me(), bet=readBet();
   if(isNaN(bet)||bet<1){msgEl.className='msg lose';msgEl.textContent='Enter a valid bet, e.g. 50K or 2.5M.';return null;}
   if(bet>p.balance){msgEl.className='msg lose';msgEl.textContent='Not enough coins for this bet.';return null;}
-  p.balance-=bet; persist(); renderWallet(-1); return bet;
+  p.wagerLeft=Math.max(0,(p.wagerLeft||0)-bet); p.balance-=bet; persist(); renderWallet(-1); return bet;
 }
 function payout(amount,bet,game,msgEl,text){
   const p=me(); p.balance+=amount; persist();
@@ -1071,9 +1072,10 @@ $('#wdGo').addEventListener('click',async()=>{
   if(!Number.isSafeInteger(a)||a<1){bmsg('Enter a valid amount, e.g. 1m.');return;}
   if(a>p.balance){bmsg('You don\'t have that many coins.');return;}
   if(busy){bmsg('Finish the current round, then withdraw.');return;}
+  if((p.wagerLeft||0)>0){bmsg('You must wager '+fmt(p.wagerLeft)+' more coins before you can withdraw. Deposits, promo codes and gifts have to be played once.');return;}
   if(mine().some(x=>isWd(x)&&stOf(x)==='pending')){bmsg('You already have a pending withdrawal.');return;}
   wdBusy=true;
-  const rec={kind:'withdraw',uid:U(),name:p.name,amount:a,status:'pending',refunded:false,ts:Date.now()};
+  const rec={kind:'withdraw',uid:U(),name:p.name,amount:a,status:'pending',refunded:false,wagerLeft:p.wagerLeft||0,ts:Date.now()};
   try{ if(depCol) await depCol.add(rec); else saveLocal(rec); }
   catch(e){wdBusy=false;bmsg('Could not send the request. Try again.');return;}
   p.balance-=a; persist(); renderWallet(-1); logHand('Withdrawal',-a);
@@ -1191,6 +1193,14 @@ function humanCheck(){
     draw();
   });
 }
+/* ---------- wagering requirement (play deposits/codes/gifts once before withdrawing) ---------- */
+function updateWager(){
+  const el=document.getElementById('wagerInfo'), p=me&&me(); if(!el||!p) return;
+  const w=p.wagerLeft||0;
+  el.textContent=w>0?'Wager '+fmt(w)+' more coins to unlock withdrawals.':'Withdrawals unlocked ✓';
+  el.style.color=w>0?'#ffd166':'#5fe08a';
+}
+{const _rw=renderWallet; renderWallet=function(){const r=_rw.apply(this,arguments); try{updateWager();}catch(e){} return r;};}
 /* ---------- promo codes ---------- */
 const cdOf=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,24);
 $('#codeForm').addEventListener('submit',async e=>{
@@ -1205,7 +1215,7 @@ $('#codeForm').addEventListener('submit',async e=>{
       if((await tx.get(rr)).exists) throw new Error('already');
       tx.update(ref,{uses:(c.uses||0)+1}); tx.set(rr,{name:me().name,ts:Date.now()}); return c.amount;
     });
-    const p=me(); p.balance+=amt; persist(); renderWallet(1); logHand('Code',amt); $('#codeIn').value=''; m.textContent='';
+    const p=me(); p.balance+=amt; p.wagerLeft=(p.wagerLeft||0)+amt; persist(); renderWallet(1); logHand('Code',amt); $('#codeIn').value=''; m.textContent='';
     showOk(amt,'Code redeemed','+'+fmt(amt)+' coins were added to your account.');
   }catch(err){const c=String(err&&err.message);m.textContent=c==='nocode'?'This code does not exist.':c==='used'?'This code has no uses left.':c==='already'?'You already used this code.':'Could not redeem the code.';}
 });
@@ -1254,7 +1264,7 @@ function startDeposits(db){
         p.credited.push(id); p.balance+=r.amount; persist(); renderWallet(1); logHand('Withdrawal refunded',r.amount);
         showOk(r.amount,'Withdrawal rejected',fmt(r.amount)+' coins were returned to your account.');
       }else if(r.status==='approved'){
-        p.credited.push(id); p.balance+=r.amount; persist(); renderWallet(1); logHand('Deposit',r.amount); showOk(r.amount);
+        p.credited.push(id); p.balance+=r.amount; p.wagerLeft=(p.wagerLeft||0)+r.amount; persist(); renderWallet(1); logHand('Deposit',r.amount); showOk(r.amount);
       }
     });
     refresh();
