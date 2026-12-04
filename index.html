@@ -573,8 +573,10 @@ function renderWallet(dir){
   if(dir){balEl.classList.remove('up','down');void balEl.offsetWidth;balEl.classList.add(dir>0?'up':'down');setTimeout(()=>balEl.classList.remove('up','down'),700);}
   $('#broke').classList.toggle('show',p.balance<1);
 }
+const NOGAME=['Code','Deposit','Withdrawal','Withdrawal refunded','Gift','Sent','Received'];
 function logHand(game,net){
-  const p=me(); p.history=p.history||[]; p.history.unshift({g:game,n:net});
+  const p=me();
+  if(!NOGAME.includes(game)){const st=p.st=p.st||{w:0,g:0,big:0,bigG:'',by:{}}; st.g++; st.by[game]=(st.by[game]||0)+1; if(net>st.big){st.big=net;st.bigG=game;}} p.history=p.history||[]; p.history.unshift({g:game,n:net});
   p.history=p.history.slice(0,10); persist(); renderLedger(); renderBoard(); pushScore();
 }
 function renderLedger(){
@@ -611,7 +613,7 @@ function takeBet(msgEl){
   const p=me(), bet=readBet();
   if(isNaN(bet)||bet<1){msgEl.className='msg lose';msgEl.textContent='Enter a valid bet, e.g. 50K or 2.5M.';return null;}
   if(bet>p.balance){msgEl.className='msg lose';msgEl.textContent='Not enough coins for this bet.';return null;}
-  p.wagerLeft=Math.max(0,(p.wagerLeft||0)-bet); p.balance-=bet; persist(); renderWallet(-1); return bet;
+  p.wagerLeft=Math.max(0,(p.wagerLeft||0)-bet); const st=p.st=p.st||{w:0,g:0,big:0,bigG:'',by:{}}; st.w+=bet; p.balance-=bet; persist(); renderWallet(-1); return bet;
 }
 function payout(amount,bet,game,msgEl,text){
   const p=me(); p.balance+=amount; persist();
@@ -1201,6 +1203,113 @@ function updateWager(){
   el.style.color=w>0?'#ffd166':'#5fe08a';
 }
 {const _rw=renderWallet; renderWallet=function(){const r=_rw.apply(this,arguments); try{updateWager();}catch(e){} return r;};}
+/* ---------- profile + separate leaderboards (bottom-left corner) ---------- */
+let wagBoard=[], lbTab='wag';
+const LEVELS=[['Bronze',0],['Silver',1e6],['Gold',1e7],['Platinum',1e8],['Diamond',1e9],['Legend',1e10]];
+function mk(tag,css,txt){const e=document.createElement(tag);if(css)e.style.cssText=css;if(txt!==undefined)e.textContent=txt;return e;}
+function modal(title,build){
+  const ov=mk('div','position:fixed;inset:0;z-index:210;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px');
+  const box=mk('div','background:#2a1420;border:2px solid #f0599c;border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto;color:#ffe8f1');
+  const head=mk('div','display:flex;justify-content:space-between;align-items:center;margin-bottom:12px');
+  const x=mk('button','','✕'); x.className='btn small'; x.type='button'; x.onclick=()=>ov.remove();
+  head.append(mk('h3','margin:0',title),x); box.append(head); build(box); ov.append(box);
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();}); document.body.append(ov); return ov;
+}
+function statBox(label,val,sub){const b=mk('div','background:#3b1c2e;border:1px solid #5c2b44;border-radius:10px;padding:10px;text-align:center');
+  b.append(mk('div','font-size:11px;letter-spacing:.12em;color:#e0a9c0;text-transform:uppercase',label),mk('div','font-size:18px;font-weight:700;margin-top:4px',val));
+  if(sub) b.append(mk('div','font-size:12px;color:#e0a9c0',sub)); return b;}
+function openProfile(){
+  const p=me(); if(!p){modal('Profile',b=>b.append(mk('p','','Log in first.')));return;}
+  const st=p.st||{w:0,g:0,big:0,bigG:'',by:{}}; if(!p.since) {p.since=Date.now(); persist();}
+  let li=0; LEVELS.forEach((l,i)=>{if(st.w>=l[1])li=i;}); const nxt=LEVELS[li+1];
+  const pct=nxt?Math.min(100,Math.floor((st.w-LEVELS[li][1])/(nxt[1]-LEVELS[li][1])*100)):100;
+  const fav=Object.entries(st.by).sort((a,b)=>b[1]-a[1])[0], pos=wagBoard.findIndex(r=>r.id===uid);
+  modal('Profile',box=>{
+    box.append(mk('div','font-size:20px;font-weight:800',p.name),mk('div','color:#e0a9c0;font-size:13px;margin-bottom:10px','Member since '+new Date(p.since).toLocaleString('en',{month:'short',year:'numeric'})));
+    const lv=mk('div','display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px'); lv.append(mk('b','',LEVELS[li][0]),mk('span','',nxt?fmt(nxt[1]-st.w)+' to wager for '+nxt[0]+' · '+pct+'%':'Max level'));
+    const bar=mk('div','height:8px;border-radius:99px;background:#1a0b12;overflow:hidden;margin-bottom:12px'); bar.append(mk('div','height:100%;width:'+pct+'%;background:linear-gradient(90deg,#1f9d55,#f0599c)'));
+    const g=mk('div','display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px');
+    g.append(statBox('Wager rank',pos>=0?'#'+(pos+1):'–'),statBox('Total wagered',fmt(st.w)),statBox('Games played',String(st.g)),statBox('Biggest win',fmt(st.big),st.bigG||'–'),statBox('Favourite game',fav?fav[0]:'–'),statBox('Balance',fmt(p.balance)));
+    const id=mk('div','display:flex;gap:8px;align-items:center;background:#3b1c2e;border-radius:10px;padding:8px;font-size:12px'); id.append(mk('span','color:#e0a9c0','PLAYER ID'),mk('span','flex:1;overflow:hidden;text-overflow:ellipsis;user-select:all',uid||'–'));
+    const cp=mk('button','','Copy'); cp.className='btn small'; cp.type='button'; cp.onclick=()=>{try{navigator.clipboard.writeText(uid||'');cp.textContent='✓';}catch(e){}}; id.append(cp);
+    box.append(lv,bar,g,id);
+  });
+}
+let lbBox=null;
+function lbRender(){
+  if(!lbBox||!lbBox.isConnected) return; const list=lbBox.querySelector('.lblist'); if(!list) return; list.textContent='';
+  lbBox.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('primary',b.dataset.t===lbTab));
+  const rows=lbTab==='wag'?wagBoard:(sharedBoard||[]);
+  if(!rows.length){list.append(mk('div','padding:10px;color:#e0a9c0','No players yet.'));return;}
+  rows.forEach((r,i)=>{const row=mk('div','display:flex;gap:10px;padding:8px;border-radius:8px;background:'+(r.id===uid?'#5c2b44':'#3b1c2e')+';margin-bottom:6px');
+    row.append(mk('b','width:32px;color:'+(i<3?'#ffd166':'#e0a9c0'),'#'+(i+1)),mk('span','flex:1',r.name),mk('b','',fmt(lbTab==='wag'?r.wag:r.bal))); list.append(row);});
+}
+function openBoards(){
+  lbBox=modal('Leaderboards',box=>{
+    const tabs=mk('div','display:flex;gap:8px;margin-bottom:10px');
+    [['wag','Most wagered'],['bal','Richest']].forEach(([k,l])=>{const b=mk('button','',l);b.className='btn small';b.type='button';b.dataset.t=k;b.onclick=()=>{lbTab=k;lbRender();};tabs.append(b);});
+    box.append(tabs,Object.assign(mk('div'),{className:'lblist'}));
+  }); lbRender();
+}
+{const d=mk('div','position:fixed;left:14px;bottom:14px;z-index:60;display:flex;gap:8px');
+ const a=mk('button','border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer;background:#3b1c2e;color:#ffe8f1;border:2px solid #f0599c','👤 Profile'), b=mk('button','border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer;background:#3b1c2e;color:#ffe8f1;border:2px solid #f0599c','🏆 Leaderboards');
+ a.type=b.type='button'; a.onclick=openProfile; b.onclick=openBoards; d.append(a,b); document.body.append(d);}
+/* ---------- chat commands: /pay, /ban, /unban, /help ---------- */
+const cNote=m=>{const n=document.getElementById('chatNote'); if(n) n.textContent=m;};
+function showBan(){
+  if(document.getElementById('banOv')) return;
+  const ov=mk('div','position:fixed;inset:0;z-index:500;background:#000e;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px');
+  ov.id='banOv'; const b=mk('div','max-width:360px'); b.append(mk('h2','','You are banned'),mk('p','','Your account was banned by staff. Contact mafia69hz if you think this is a mistake.'));
+  const o=mk('button','','Log out'); o.className='btn primary'; o.type='button'; o.onclick=async()=>{try{await fb.auth.signOut();}catch(e){} location.reload();};
+  b.append(o); ov.append(b); document.body.append(ov);
+}
+function startSocial(db){
+  if(!uid) return;
+  db.collection('banned').doc(uid).onSnapshot(d=>{if(d.exists) showBan();},()=>{});
+  db.collection('transfers').where('to','==',uid).onSnapshot(snap=>{
+    snap.docs.forEach(d=>{
+      const r=d.data(); if(r.claimed||!Number.isSafeInteger(r.amount)||r.amount<1) return;
+      db.runTransaction(async tx=>{const x=await tx.get(d.ref); if(!x.exists||x.data().claimed) throw new Error('done'); tx.update(d.ref,{claimed:true});})
+        .then(()=>{const p=me(); p.balance+=r.amount; p.wagerLeft=(p.wagerLeft||0)+r.amount; persist(); renderWallet(1); logHand('Received',r.amount);
+          showOk(r.amount,'Payment received',(r.fromName||'A player')+' sent you '+fmt(r.amount)+' coins.');}).catch(()=>{});
+    });
+  },()=>{});
+}
+async function findPlayer(raw,col){
+  const nm=raw.replace(/^@/,'').trim(), k=nm.toLowerCase();
+  let q=await col.where('k','==',k).limit(1).get();
+  if(q.empty&&col===scoresCol) q=await col.where('name','==',nm).limit(1).get();
+  return q.empty?null:{id:q.docs[0].id,name:q.docs[0].data().name||nm};
+}
+async function chatCmd(text){
+  const [cmd,who,amt]=text.trim().split(/\s+/), c=(cmd||'').toLowerCase(), p=me();
+  try{
+    if(c==='/help'){cNote('Commands: /pay name amount · staff: /ban name · /unban name');return;}
+    if(c==='/pay'){
+      const a=parseAmt(amt||'');
+      if(!who||!Number.isSafeInteger(a)||a<1){cNote('Use: /pay name amount (example: /pay Steve 500k)');return;}
+      if(busy){cNote('Finish the current round first.');return;}
+      if((p.wagerLeft||0)>0){cNote('You must wager '+fmt(p.wagerLeft)+' more coins before you can send coins.');return;}
+      if(a>p.balance){cNote('You do not have that many coins.');return;}
+      const t=await findPlayer(who,scoresCol); if(!t){cNote('Player "'+who+'" not found. They must have played at least once.');return;}
+      if(t.id===uid){cNote('You cannot pay yourself.');return;}
+      p.balance-=a; persist(); renderWallet(-1);
+      try{await dbx.collection('transfers').add({from:uid,fromName:p.name,to:t.id,toName:t.name,amount:a,claimed:false,ts:Date.now()});}
+      catch(e){p.balance+=a; persist(); renderWallet(1); cNote('Payment failed: '+((e&&e.code)||'error'));return;}
+      logHand('Sent',-a); cNote('Sent '+fmt(a)+' coins to '+t.name+'.'); return;
+    }
+    if(c==='/ban'||c==='/unban'){
+      if(!isOwner){cNote('Only staff can use '+c+'.');return;}
+      if(!who){cNote('Use: '+c+' name');return;}
+      const t=await findPlayer(who,dbx.collection('users')); if(!t){cNote('Player "'+who+'" not found.');return;}
+      if(t.id===uid){cNote('You cannot ban yourself.');return;}
+      if(c==='/ban'){await dbx.collection('banned').doc(t.id).set({name:t.name,by:p.name,ts:Date.now()}); cNote(t.name+' is banned.');}
+      else{await dbx.collection('banned').doc(t.id).delete(); cNote(t.name+' is unbanned.');}
+      return;
+    }
+    cNote('Unknown command. Type /help');
+  }catch(e){cNote('Command failed: '+((e&&e.code)||e));}
+}
 /* ---------- promo codes ---------- */
 const cdOf=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,24);
 $('#codeForm').addEventListener('submit',async e=>{
@@ -1309,8 +1418,8 @@ function pushScore(){
   if(!scoresCol||!uid||!me()) return;
   clearTimeout(pushT);
   pushT=setTimeout(async()=>{
-    const bal=me().balance; if(bal===lastPushed) return; lastPushed=bal;
-    try{await scoresCol.doc(uid).set({name:me().name,bal:bal,ts:Date.now()});}catch(e){lastPushed=null;}
+    const bal=me().balance, wag=(me().st&&me().st.w)||0, key=bal+':'+wag; if(key===lastPushed) return; lastPushed=key;
+    try{await scoresCol.doc(uid).set({name:me().name,k:me().name.toLowerCase(),bal:bal,wag:wag,ts:Date.now()});}catch(e){lastPushed=null;}
   },2500);
 }
 function renderPeers(ch){
@@ -1348,7 +1457,7 @@ async function startLive(){
   }
   dbx=await useCap('db');
   if(!dbx){note.textContent='Chat and the shared leaderboard are unavailable right now.';return;}
-  const col=dbx.collection('chat'); scoresCol=dbx.collection('scores');
+  const col=dbx.collection('chat'); scoresCol=dbx.collection('scores'); try{startSocial(dbx);}catch(e){console.error(e);}
   /* players online: every open tab writes a heartbeat; anyone seen in the last 90s counts as online */
   const presCol=dbx.collection('presence'); let presRows=[];
   const beat=()=>{if(uid&&me()) presCol.doc(uid).set({name:me().name,ts:Date.now()}).catch(()=>{});};
@@ -1369,6 +1478,7 @@ async function startLive(){
     if(!snap.metadata.fromCache) note.textContent=canWrite?'Messages older than 7 days are deleted.':'You have read-only access to the chat.';
     renderChat(snap.docs.map(d=>Object.assign({id:d.id},d.data())).reverse(),col);
   },err=>{clearTimeout(loadT);console.error('chat',err);note.textContent='Chat error: '+((err&&err.code)||'unknown')+(err&&err.code==='permission-denied'?' (publish the Firestore rules)':'');});
+  scoresCol.orderBy('wag','desc').limit(20).onSnapshot(snap=>{wagBoard=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.wag==='number'&&r.name);try{lbRender();}catch(e){}},()=>{});
   scoresCol.orderBy('bal','desc').limit(10).onSnapshot(snap=>{
     sharedBoard=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.bal==='number'&&r.name);
     renderBoard();
@@ -1378,6 +1488,7 @@ async function startLive(){
   $('#chatForm').addEventListener('submit',async e=>{
     e.preventDefault(); const inp=$('#chatText'), text=inp.value.trim().slice(0,200);
     if(!text||Date.now()-last<1200||!canWrite) return; last=Date.now(); inp.value='';
+    if(text[0]==='/'){chatCmd(text);return;}
     try{
       await col.add({n:me().name,t:text,ts:Date.now()});
       if(Math.random()<0.12){const old=await col.where('ts','<',Date.now()-7*864e5).limit(40).get(); old.docs.forEach(d=>col.doc(d.id).delete().catch(()=>{}));}
