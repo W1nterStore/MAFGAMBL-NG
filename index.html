@@ -1909,40 +1909,61 @@ function xCard(c,faceDown){
 
 /* ---------- ROULETTE: 3D wheel that spins with the roll ---------- */
 (function(){
-  const cv=$('#rwCv'); if(!cv) return; const c=cv.getContext('2d'), N=15, S=Math.PI*2/N, CX=150, CY=150;
-  const colr=n=>n===0?'#16a34a':(n%2?'#dc2626':'#1f2937');
-  const ORD=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,0], PI=n=>ORD.indexOf(n);
+  const cv=$('#rwCv'); if(!cv) return; cv.width=cv.height=600; const c=cv.getContext('2d'); c.scale(2,2);
+  const N=15, S=Math.PI*2/N, CX=150, CY=150, ORD=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,0], PI=n=>ORD.indexOf(n);
+  const colr=n=>n===0?'#15a34a':(n%2?'#d9263a':'#1c2536'), cname=n=>n===0?'green':(n%2?'red':'black');
+  const wrap=cv.parentElement; wrap.style.position='relative'; const lab=mkEl('div','rw-res',''); wrap.append(lab);
   let wa=0, last=performance.now(), spin=null, rest=0;
-  function draw(ball){
+  function draw(ball,shown,hl){
     c.clearRect(0,0,300,300);
-    const rim=c.createRadialGradient(CX,CY,100,CX,CY,148); rim.addColorStop(0,'#7a4b12'); rim.addColorStop(.6,'#c98a2b'); rim.addColorStop(1,'#4a2a08');
-    c.fillStyle=rim; c.beginPath(); c.arc(CX,CY,148,0,7); c.fill();
+    /* outer wood rim */
+    let g=c.createRadialGradient(CX,CY,110,CX,CY,150); g.addColorStop(0,'#5a3510'); g.addColorStop(.5,'#b07a2a'); g.addColorStop(1,'#3a2108');
+    c.fillStyle=g; c.beginPath(); c.arc(CX,CY,148,0,7); c.fill();
+    c.strokeStyle='#ffe29a'; c.lineWidth=2; c.beginPath(); c.arc(CX,CY,146,0,7); c.stroke();
+    /* ball track */
+    g=c.createRadialGradient(CX,CY,118,CX,CY,138); g.addColorStop(0,'#0b0714'); g.addColorStop(1,'#2a1a3a'); c.fillStyle=g; c.beginPath(); c.arc(CX,CY,138,0,7); c.fill();
+    for(let i=0;i<N;i++){const a=wa+i*S-Math.PI/2; c.fillStyle='#ffd978'; c.beginPath(); c.arc(CX+Math.cos(a)*132,CY+Math.sin(a)*132,2.6,0,7); c.fill();}
+    /* pockets */
     for(let i=0;i<N;i++){
-      const a0=wa+i*S-Math.PI/2, a1=a0+S;
-      c.beginPath(); c.moveTo(CX,CY); c.arc(CX,CY,128,a0,a1); c.closePath(); c.fillStyle=colr(ORD[i]); c.fill(); c.strokeStyle='#e8c066'; c.lineWidth=1.5; c.stroke();
-      c.save(); c.translate(CX,CY); c.rotate(a0+S/2); c.fillStyle='#fff'; c.font='700 15px Inter,sans-serif'; c.textAlign='center'; c.fillText((ORD[i]===1||ORD[i]===14)?'☘':String(ORD[i]),100,5); c.restore();
+      const n=ORD[i], a0=wa+i*S-Math.PI/2, a1=a0+S, win=(hl===i);
+      c.beginPath(); c.arc(CX,CY,124,a0,a1); c.arc(CX,CY,58,a1,a0,true); c.closePath();
+      const pg=c.createRadialGradient(CX,CY,58,CX,CY,124); pg.addColorStop(0,colr(n)); pg.addColorStop(1,win?'#fff':colr(n)); 
+      c.fillStyle=win?pg:colr(n); c.fill();
+      c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.arc(CX,CY,124,a0,a1); c.arc(CX,CY,110,a1,a0,true); c.closePath(); c.fill();
+      c.strokeStyle='#f1c866'; c.lineWidth=1.6; c.stroke();
+      c.save(); c.translate(CX,CY); c.rotate(a0+S/2+Math.PI/2);
+      c.fillStyle=win?'#111':'#fff'; c.font='800 19px Inter,Arial,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.shadowColor='rgba(0,0,0,.6)'; c.shadowBlur=win?0:3; c.fillText(String(n),0,-90);
+      if(n===1||n===14){c.shadowBlur=0; c.font='14px Arial'; c.fillStyle='#ffe27a'; c.fillText('☘',0,-114);}
+      c.restore();
     }
-    const hub=c.createRadialGradient(CX-8,CY-8,2,CX,CY,60); hub.addColorStop(0,'#fff6c2'); hub.addColorStop(.4,'#e0a526'); hub.addColorStop(1,'#6b3f06');
-    c.fillStyle=hub; c.beginPath(); c.arc(CX,CY,58,0,7); c.fill(); c.strokeStyle='#ffe9a0'; c.lineWidth=3; c.stroke();
-    c.fillStyle='#4a2a08'; c.fillRect(CX-3,CY-50,6,100); c.fillRect(CX-50,CY-3,100,6);
-    c.beginPath(); c.arc(CX,CY,12,0,7); c.fillStyle='#ffd23f'; c.fill();
-    if(ball){const g=c.createRadialGradient(ball[0]-2,ball[1]-2,1,ball[0],ball[1],8); g.addColorStop(0,'#fff'); g.addColorStop(1,'#cbd5e1'); c.shadowColor='#fff'; c.shadowBlur=14; c.fillStyle=g; c.beginPath(); c.arc(ball[0],ball[1],7,0,7); c.fill(); c.shadowBlur=0;}
+    c.shadowBlur=0;
+    /* hub */
+    g=c.createRadialGradient(CX-10,CY-10,4,CX,CY,60); g.addColorStop(0,'#fff3b8'); g.addColorStop(.45,'#e0a526'); g.addColorStop(1,'#6b3f06');
+    c.fillStyle=g; c.beginPath(); c.arc(CX,CY,57,0,7); c.fill(); c.strokeStyle='#ffe9a0'; c.lineWidth=2.5; c.stroke();
+    c.fillStyle=shown==null?'#2a1a3a':colr(shown); c.beginPath(); c.arc(CX,CY,36,0,7); c.fill(); c.strokeStyle='#fff'; c.lineWidth=2.5; c.stroke();
+    c.fillStyle='#fff'; c.font='800 '+(shown==null?22:30)+'px Inter,Arial,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(shown==null?'···':String(shown),CX,CY+2);
+    /* ball */
+    if(ball){c.fillStyle='rgba(0,0,0,.35)'; c.beginPath(); c.arc(ball[0]+2,ball[1]+3,7,0,7); c.fill();
+      g=c.createRadialGradient(ball[0]-3,ball[1]-3,1,ball[0],ball[1],9); g.addColorStop(0,'#fff'); g.addColorStop(.6,'#e5e7eb'); g.addColorStop(1,'#9ca3af');
+      c.shadowColor='#fff'; c.shadowBlur=12; c.fillStyle=g; c.beginPath(); c.arc(ball[0],ball[1],8,0,7); c.fill(); c.shadowBlur=0;}
+    /* fixed pointer */
+    c.fillStyle='#ffd23f'; c.strokeStyle='#7a4a00'; c.lineWidth=1.5; c.beginPath(); c.moveTo(CX-11,2); c.lineTo(CX+11,2); c.lineTo(CX,24); c.closePath(); c.fill(); c.stroke();
   }
   const pocketA=(i,w)=>w+(i+.5)*S-Math.PI/2;
   function loop(now){
     const dt=Math.min(.05,(now-last)/1000); last=now;
     if(cv.offsetParent!==null){
-      wa+=dt*.6;
+      wa+=dt*.5;
       if(spin){
-        const p=Math.min(1,(now-spin.t0)/spin.d), e=1-Math.pow(1-p,3), wEnd=wa+(1-p)*spin.d/1000*.6, aEnd=pocketA(PI(spin.res),wEnd);
-        const ang=aEnd+(1-e)*Math.PI*2*7, rad=p<.7?118:118-14*Math.min(1,(p-.7)/.3)+(p>.9?Math.sin((p-.9)*60)*3*(1-p)*10:0);
-        draw([CX+Math.cos(ang)*rad,CY+Math.sin(ang)*rad]);
-        if(p>=1){rest=spin.res; spin=null;}
-      }else{const a=pocketA(PI(rest),wa); draw([CX+Math.cos(a)*104,CY+Math.sin(a)*104]);}
+        const p=Math.min(1,(now-spin.t0)/spin.d), e=1-Math.pow(1-p,3), wEnd=wa+(1-p)*spin.d/1000*.5, aEnd=pocketA(PI(spin.res),wEnd);
+        const ang=aEnd+(1-e)*Math.PI*2*7, rad=p<.72?131:131-31*Math.min(1,(p-.72)/.28)+(p>.92?Math.sin((p-.92)*70)*2.5*(1-p)*12:0);
+        draw([CX+Math.cos(ang)*rad,CY+Math.sin(ang)*rad],null,-1);
+        if(p>=1){rest=spin.res; spin=null; lab.className='rw-res '+cname(rest)+' show'; lab.textContent=rest+' · '+cname(rest).toUpperCase()+((rest===1||rest===14)?' · LUCKY ☘':'');}
+      }else{const a=pocketA(PI(rest),wa); draw([CX+Math.cos(a)*100,CY+Math.sin(a)*100],rest,PI(rest));}
     }
     requestAnimationFrame(loop);
   }
-  window.addEventListener('rl:spin',e=>{spin={res:e.detail.res,t0:performance.now(),d:5000};});
+  window.addEventListener('rl:spin',e=>{spin={res:e.detail.res,t0:performance.now(),d:5000}; lab.className='rw-res'; lab.textContent='';});
   requestAnimationFrame(loop);
 })();
 
@@ -2479,8 +2500,10 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:5
 <style id="moreGamesCss">
 @keyframes achIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
 /* roulette wheel */
-.rw-wrap{perspective:760px;display:flex;justify-content:center;height:240px;margin:4px 0 8px;overflow:hidden}
-#rwCv{width:300px;max-width:100%;height:300px;transform:rotateX(56deg) translateY(-8px);transform-origin:50% 45%;filter:drop-shadow(0 28px 20px rgba(0,0,0,.7)) drop-shadow(0 0 30px rgba(255,160,40,.25))}
+.rw-wrap{perspective:900px;display:flex;justify-content:center;height:268px;margin:2px 0 10px}
+.rw-res{position:absolute;left:50%;bottom:0;transform:translateX(-50%) scale(.8);opacity:0;padding:6px 16px;border-radius:99px;font-weight:800;font-size:14px;letter-spacing:.06em;color:#fff;border:2px solid #fff;white-space:nowrap;transition:opacity .25s,transform .25s}
+.rw-res.show{opacity:1;transform:translateX(-50%) scale(1)}.rw-res.red{background:#d9263a}.rw-res.black{background:#1c2536}.rw-res.green{background:#15a34a}
+#rwCv{width:min(320px,92%);aspect-ratio:1;height:auto;transform:rotateX(44deg) translateY(-6px);transform-origin:50% 45%;filter:drop-shadow(0 26px 18px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(255,170,50,.3))}
 /* wheel of fortune */
 .wf-wrap{position:relative;width:min(320px,92%);margin:6px auto 12px}
 .wf-wrap canvas{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 0 0 8px #3b1c5e,0 0 0 11px #ffd23f,0 0 50px rgba(217,70,239,.55)}
