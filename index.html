@@ -910,12 +910,13 @@ function rTileEl(n){
   const m=document.createElement('small'); m.textContent=(n===0?14:2)+'x';
   d.append(ic,bb,m); return d;
 }
+const RL_ORD=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,0], rOi=n=>RL_ORD.indexOf(n);
 function rBuild(first,res){
-  const T=RL_C+38, f=document.createDocumentFragment();
-  for(let i=0;i<T+8;i++) f.append(rTileEl(i===RL_C?first:i===T?res:pick(15)));
+  const d=(((rOi(res)-rOi(first)-38)%15)+15)%15, T=RL_C+38+d, f=document.createDocumentFragment();
+  for(let i=0;i<T+8;i++) f.append(rTileEl(RL_ORD[(((rOi(first)+i-RL_C)%15)+15)%15]));
   rTrack.replaceChildren(f); return T;
 }
-function rIdle(n){rBuild(n,pick(15)); rTrack.style.transition='none'; rTrack.style.transform=rX(RL_C,0);}
+function rIdle(n){rBuild(n,n); rTrack.style.transition='none'; rTrack.style.transform=rX(RL_C,0);}
 function rHistRender(){
   const h=$('#rHist'); h.replaceChildren();
   rLast.slice(0,12).forEach(n=>{const c=document.createElement('div'); c.className='rl-chip '+RL_COL(n)+(RL_LUCKY.has(n)?' lk':''); c.textContent=n; h.append(c);});
@@ -1910,6 +1911,7 @@ function xCard(c,faceDown){
 (function(){
   const cv=$('#rwCv'); if(!cv) return; const c=cv.getContext('2d'), N=15, S=Math.PI*2/N, CX=150, CY=150;
   const colr=n=>n===0?'#16a34a':(n%2?'#dc2626':'#1f2937');
+  const ORD=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,0], PI=n=>ORD.indexOf(n);
   let wa=0, last=performance.now(), spin=null, rest=0;
   function draw(ball){
     c.clearRect(0,0,300,300);
@@ -1917,8 +1919,8 @@ function xCard(c,faceDown){
     c.fillStyle=rim; c.beginPath(); c.arc(CX,CY,148,0,7); c.fill();
     for(let i=0;i<N;i++){
       const a0=wa+i*S-Math.PI/2, a1=a0+S;
-      c.beginPath(); c.moveTo(CX,CY); c.arc(CX,CY,128,a0,a1); c.closePath(); c.fillStyle=colr(i); c.fill(); c.strokeStyle='#e8c066'; c.lineWidth=1.5; c.stroke();
-      c.save(); c.translate(CX,CY); c.rotate(a0+S/2); c.fillStyle='#fff'; c.font='700 15px Inter,sans-serif'; c.textAlign='center'; c.fillText((i===1||i===14)?'☘':String(i),100,5); c.restore();
+      c.beginPath(); c.moveTo(CX,CY); c.arc(CX,CY,128,a0,a1); c.closePath(); c.fillStyle=colr(ORD[i]); c.fill(); c.strokeStyle='#e8c066'; c.lineWidth=1.5; c.stroke();
+      c.save(); c.translate(CX,CY); c.rotate(a0+S/2); c.fillStyle='#fff'; c.font='700 15px Inter,sans-serif'; c.textAlign='center'; c.fillText((ORD[i]===1||ORD[i]===14)?'☘':String(ORD[i]),100,5); c.restore();
     }
     const hub=c.createRadialGradient(CX-8,CY-8,2,CX,CY,60); hub.addColorStop(0,'#fff6c2'); hub.addColorStop(.4,'#e0a526'); hub.addColorStop(1,'#6b3f06');
     c.fillStyle=hub; c.beginPath(); c.arc(CX,CY,58,0,7); c.fill(); c.strokeStyle='#ffe9a0'; c.lineWidth=3; c.stroke();
@@ -1932,11 +1934,11 @@ function xCard(c,faceDown){
     if(cv.offsetParent!==null){
       wa+=dt*.6;
       if(spin){
-        const p=Math.min(1,(now-spin.t0)/spin.d), e=1-Math.pow(1-p,3), wEnd=wa+(1-p)*spin.d/1000*.6, aEnd=pocketA(spin.res,wEnd);
+        const p=Math.min(1,(now-spin.t0)/spin.d), e=1-Math.pow(1-p,3), wEnd=wa+(1-p)*spin.d/1000*.6, aEnd=pocketA(PI(spin.res),wEnd);
         const ang=aEnd+(1-e)*Math.PI*2*7, rad=p<.7?118:118-14*Math.min(1,(p-.7)/.3)+(p>.9?Math.sin((p-.9)*60)*3*(1-p)*10:0);
         draw([CX+Math.cos(ang)*rad,CY+Math.sin(ang)*rad]);
         if(p>=1){rest=spin.res; spin=null;}
-      }else{const a=pocketA(rest,wa); draw([CX+Math.cos(a)*104,CY+Math.sin(a)*104]);}
+      }else{const a=pocketA(PI(rest),wa); draw([CX+Math.cos(a)*104,CY+Math.sin(a)*104]);}
     }
     requestAnimationFrame(loop);
   }
@@ -2477,8 +2479,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:5
 <style id="moreGamesCss">
 @keyframes achIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
 /* roulette wheel */
-.rw-wrap{perspective:760px;display:flex;justify-content:center;height:210px;margin:4px 0 8px;overflow:hidden}
-#rwCv{width:300px;max-width:100%;height:300px;transform:rotateX(58deg) translateY(-18px);transform-origin:50% 40%;filter:drop-shadow(0 28px 20px rgba(0,0,0,.7)) drop-shadow(0 0 30px rgba(255,160,40,.25))}
+.rw-wrap{perspective:760px;display:flex;justify-content:center;height:240px;margin:4px 0 8px;overflow:hidden}
+#rwCv{width:300px;max-width:100%;height:300px;transform:rotateX(56deg) translateY(-8px);transform-origin:50% 45%;filter:drop-shadow(0 28px 20px rgba(0,0,0,.7)) drop-shadow(0 0 30px rgba(255,160,40,.25))}
 /* wheel of fortune */
 .wf-wrap{position:relative;width:min(320px,92%);margin:6px auto 12px}
 .wf-wrap canvas{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 0 0 8px #3b1c5e,0 0 0 11px #ffd23f,0 0 50px rgba(217,70,239,.55)}
