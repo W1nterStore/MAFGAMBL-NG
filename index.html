@@ -1251,7 +1251,7 @@ const GAMES=[
  {g:'wheel',n:'Wheel of Fortune',s:'Up to 5×',i:'🎪',c:'instant',bg:'#7c3aed,#ec4899'},
  {g:'keno',n:'Keno',s:'Up to 150×',i:'🔢',c:'mult instant',bg:'#0e7490,#1e1b4b'},
  {g:'baccarat',n:'Baccarat',s:'Player, Banker or Tie',i:'🎴',c:'cards',bg:'#047857,#052e16'},
- {g:'poker',n:'Video Poker',s:'Royal flush 800×',i:'♠️',c:'cards mult',bg:'#be123c,#1e1b4b'}];
+ {g:'poker',n:'Video Poker',s:'Royal flush 50×',i:'♠️',c:'cards mult',bg:'#be123c,#1e1b4b'}];
 const lobCat={v:'all',q:''}, tbl=$('.table');
 GAMES.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='gcard';b.dataset.g=x.g;b.dataset.c=x.c;b.dataset.n=x.n.toLowerCase();
   b.style.setProperty('--g','linear-gradient(160deg,'+x.bg+')');
@@ -2041,7 +2041,7 @@ function xCard(c,faceDown){
 
 /* ---------- VIDEO POKER (Jacks or Better) ---------- */
 (function(){
-  const msg=$('#vpMsg'), go=$('#vpGo'), box=$('#vpCards'), PT=[['Royal flush',800],['Straight flush',50],['Four of a kind',25],['Full house',7],['Flush',5],['Straight',4],['Three of a kind',3],['Two pair',2],['Jacks or better',1]];
+  const msg=$('#vpMsg'), go=$('#vpGo'), box=$('#vpCards'), PT=[['Royal flush',50],['Straight flush',10],['Four of a kind',8],['Full house',7],['Flush',6],['Straight',5],['Three of a kind',3],['Two pair',2],['Jacks or better',1]];
   const pt=$('#vpPay'); PT.forEach(([n,m])=>{const d=mkEl('div','kp'); d.dataset.n=n; d.append(mkEl('span','',n),mkEl('b','',m+'×')); pt.append(d);});
   let st=null;
   function evalH(h){
