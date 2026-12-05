@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>MAF DonutSMP Gambling</title>
+<title>MAF WinterSMP &amp; DonutSMP Gambling</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,8 +204,8 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <span class="dn mini" aria-hidden="true"></span><div class="mark">MAF</div>
-      <div class="bname">DonutSMP Gambling<small>by mafia69hz</small></div>
+      <button class="btn small backsrv" id="backSrv" type="button" hidden aria-label="Back to servers" title="Back to servers">←</button><span class="sico" id="brandIco" aria-hidden="true"></span><div class="mark">MAF</div>
+      <div class="bname"><span id="brandSrv">WinterSMP &amp; DonutSMP</span> Gambling<small>by mafia69hz</small></div>
     </div>
     <form class="codebox" id="codeForm" autocomplete="off" hidden>
       <input type="text" id="codeIn" maxlength="24" placeholder="Promo code" aria-label="Promo code" spellcheck="false">
@@ -244,7 +244,14 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
       <button class="btn primary" type="submit">Log in</button><button class="btn" type="button" id="regBtn">New account</button>
     </form>
     <div class="err" id="loginErr" role="alert"></div>
-    <div class="fine">Deposits and withdrawals are done with /pay on donutsmp.net and approved manually by mafia69hz.</div>
+    <div class="fine">Deposits and withdrawals are done with /pay on WinterSMP.xyz or DonutSMP.net and approved manually by mafia69hz.</div>
+  </section>
+
+  <section class="login srvpick" id="srvPick" hidden>
+    <h1>Choose your server</h1>
+    <p>Hi <b id="srvWho"></b>! Every server has its own coins, history, requests and promo codes. Coins from one server never show up on the other.</p>
+    <div class="srvgrid" id="srvGrid"></div>
+    <div class="fine"><button class="btn small" id="srvOut" type="button">Log out</button></div>
   </section>
 
   <section id="game" hidden>
@@ -459,7 +466,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
   <div class="seg" id="bankTabs"><button class="on" data-p="dep" type="button">Deposit</button><button data-p="wd" type="button">Withdraw</button></div>
 
   <div id="paneDep">
-    <p class="banknote">1. Choose an amount. 2. Copy the command. 3. Go to <b>donutsmp.net</b> and pay. 4. Come back here. After <b>mafia69hz</b> approves the payment, the coins appear in your account.</p>
+    <p class="banknote">1. Choose an amount. 2. Copy the command. 3. Go to <b id="depIp">donutsmp.net</b> and pay. 4. Come back here. After <b>mafia69hz</b> approves the payment, the coins appear in your account.</p>
     <div class="bankq" id="bankQuick">
       <button class="btn small" type="button" data-a="1m">1M</button>
       <button class="btn small" type="button" data-a="2m">2M</button>
@@ -508,15 +515,15 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
     <h4 class="adminh">Recent history</h4><ul class="banklist" id="staffHist"></ul>
     <h4 class="adminh">Check payments from chat</h4>
     <p class="banknote">Copy the in-game chat from the mafia69hz account (the lines like “X sent you $Y”) and paste it here. Each pending deposit is confirmed only if the exact name and amount are found.</p>
-    <textarea id="chatPaste" rows="4" placeholder="Paste the DonutSMP chat here" aria-label="In-game chat"></textarea>
+    <textarea id="chatPaste" rows="4" placeholder="Paste the in-game chat here (DonutSMP or WinterSMP)" aria-label="In-game chat"></textarea>
     <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn primary small" type="button" id="chatCheck">Check payments</button></div>
     <div class="banknote" id="chatOut" role="status"></div>
     <h4 class="adminh">Promo codes</h4>
-    <p class="banknote">Pick a code (or leave empty for a random one), the coins it gives and how many players can use it. Each player can use a code once.</p>
-    <div class="bankq"><input id="cdName" type="text" placeholder="CODE (optional)" aria-label="Code" autocomplete="off"><input id="cdAmt" type="text" value="1m" placeholder="coins: 1m" aria-label="Coins" autocomplete="off"><input id="cdUses" type="text" value="10" placeholder="uses: 10" inputmode="numeric" aria-label="Number of uses" autocomplete="off"><button class="btn primary small" type="button" id="cdRandom">Random code</button><button class="btn primary small" type="button" id="cdMake">Create with my name</button></div>
+    <p class="banknote">Pick a code (or leave empty for a random one), the coins it gives and how many players can use it. Each player can use a code once. The code only works on the server you choose.</p>
+    <div class="bankq"><select id="cdSrv" aria-label="Server for this code"><option value="donut">DonutSMP</option><option value="winter">WinterSMP</option></select><input id="cdName" type="text" placeholder="CODE (optional)" aria-label="Code" autocomplete="off"><input id="cdAmt" type="text" value="1m" placeholder="coins: 1m" aria-label="Coins" autocomplete="off"><input id="cdUses" type="text" value="10" placeholder="uses: 10" inputmode="numeric" aria-label="Number of uses" autocomplete="off"><button class="btn primary small" type="button" id="cdRandom">Random code</button><button class="btn primary small" type="button" id="cdMake">Create with my name</button></div>
     <div class="banknote" id="cdOut" role="status"></div><ul class="banklist" id="cdList"></ul>
     <h4 class="adminh">Give coins</h4>
-    <div class="bankq"><input id="giftName" type="text" placeholder="player name" aria-label="Player name" autocomplete="off"><input id="giftAmt" type="text" placeholder="amount: 1m" aria-label="Amount" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Give to player</button><button class="btn small" type="button" id="giftAll">Give to everyone</button><button class="btn small danger" type="button" id="giftTake">Take from player</button></div>
+    <div class="bankq"><select id="giftSrv" aria-label="Server"><option value="donut">DonutSMP</option><option value="winter">WinterSMP</option></select><input id="giftName" type="text" placeholder="player name" aria-label="Player name" autocomplete="off"><input id="giftAmt" type="text" placeholder="amount: 1m" aria-label="Amount" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Give to player</button><button class="btn small" type="button" id="giftAll">Give to everyone</button><button class="btn small danger" type="button" id="giftTake">Take from player</button></div>
     <div class="banknote" id="giftOut" role="status"></div>
   </div>
 </div></div>
@@ -628,6 +635,23 @@ input[type=text],input[type=password],textarea{background:#050a1a;border-color:v
 .cr-ck.dead svg{transform:scaleY(.22) scaleX(1.15);opacity:.75;filter:grayscale(1)}
 @keyframes crHop{0%{transform:translateY(0)}45%{transform:translateY(-28px) rotate(-8deg)}100%{transform:translateY(0)}}
 </style>
+<style id="srvUi">
+select{background:#050a1a;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;color:var(--fg);font:inherit;min-width:0}
+select:focus{border-color:var(--fg);outline:none}
+.sico{width:42px;height:42px;flex:none;display:inline-block}.sico:empty{display:none}.sico svg{width:100%;height:100%;display:block}
+.backsrv{font-size:20px;line-height:1;padding:8px 14px;flex:none}
+.srvpick{max-width:760px}
+.srvgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+@media(max-width:560px){.srvgrid{grid-template-columns:1fr}}
+.srvcard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px 18px;border-radius:16px;border:1px solid var(--line2);background:linear-gradient(180deg,#0f1f47,#0a1430);cursor:pointer;color:var(--fg);text-align:center;transition:transform .15s,border-color .15s,box-shadow .15s}
+.srvcard:hover{transform:translateY(-3px);border-color:#9cc2ff;box-shadow:0 12px 34px rgba(47,123,255,.35)}
+.srvcard.winter:hover{box-shadow:0 12px 34px rgba(120,200,255,.4)}
+.srvcard .srvic{width:96px;height:96px;display:block}.srvcard .srvic svg{width:100%;height:100%;display:block}
+.srvcard .srvn{font-family:var(--display);font-weight:400;font-size:34px;letter-spacing:.05em;line-height:1}
+.srvcard .srvip{font-family:var(--mono);font-weight:700;font-size:15px;color:#9cc2ff;word-break:break-all}
+.srvcard .srvbal{font-size:12px;color:var(--muted)}
+.srvcard .srvgo{margin-top:4px;font-weight:700;font-size:13px;background:var(--blue);color:#fff;border-radius:999px;padding:6px 16px}
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -651,6 +675,17 @@ let store={current:null,profiles:{}}, sharedBoard=null, uid=null;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.profiles) store=s;}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
 const me=()=>store.profiles[store.current];
+/* ---------- servers: each server has its own wallet, history, requests and codes ---------- */
+const SRVS={donut:{name:'DonutSMP',ip:'DonutSMP.net',suf:''},winter:{name:'WinterSMP',ip:'WinterSMP.xyz',suf:'@winter'}};
+let srv='donut', baseKey='', baseName='', srvChosen=false;
+const srvOf=r=>(r&&r.srv==='winter')?'winter':'donut';
+const profKey=(k,s)=>k+SRVS[s].suf;
+function ensureProf(s){const k=profKey(baseKey,s); if(!store.profiles[k]) store.profiles[k]={name:baseName,balance:START,history:[]}; return store.profiles[k];}
+function inSrv(s,fn){ /* run fn with the wallet of server s as me() (for credits that belong to the other server) */
+  if(s===srv) return fn();
+  const pc=store.current, ps=srv; ensureProf(s); store.current=profKey(baseKey,s); srv=s;
+  try{return fn();}finally{store.current=pc; srv=ps; try{renderWallet(0);renderLedger();}catch(e){}}
+}
 
 /* ---------- number format ---------- */
 function fmt(n){
@@ -691,7 +726,7 @@ function renderLedger(){
 }
 function renderBoard(){
   const ul=$('#board'); ul.innerHTML='';
-  const rows=(sharedBoard&&sharedBoard.length?sharedBoard.map(r=>({k:r.id===uid?store.current:r.id,name:r.name,bal:r.bal,mine:r.id===uid})):Object.entries(store.profiles).map(([k,v])=>({k,name:v.name,bal:v.balance,mine:k===store.current}))).sort((a,b)=>b.bal-a.bal).slice(0,6);
+  const rows=(sharedBoard&&sharedBoard.length?sharedBoard.map(r=>({k:r.id===uid?store.current:r.id,name:r.name,bal:r.bal,mine:r.id===uid})):Object.entries(store.profiles).filter(([k])=>k.endsWith('@winter')===(srv==='winter')).map(([k,v])=>({k,name:v.name,bal:v.balance,mine:k===store.current}))).sort((a,b)=>b.bal-a.bal).slice(0,6);
   rows.forEach((r,i)=>{const li=document.createElement('li');
     const a=document.createElement('span');a.className='n'+(r.mine?' me':'');a.textContent=(i+1)+'. '+r.name;
     const b=document.createElement('span');b.className='mono';b.textContent=fmt(r.bal);
@@ -1056,7 +1091,7 @@ const U=()=>uid||'anon';
 const isWd=r=>!!r&&r.kind==='withdraw';
 function localRows(){let r=[];try{r=JSON.parse(localStorage.getItem(BANKKEY)||'[]');if(!Array.isArray(r))r=[];}catch(e){} return r.filter(x=>x&&x.name===(me()&&me().name));}
 function saveLocal(rec){const r=JSON.parse(localStorage.getItem(BANKKEY)||'[]'); r.unshift(rec); localStorage.setItem(BANKKEY,JSON.stringify(r.slice(0,200)));}
-const mine=()=>depCol?myDeps:localRows();
+const mine=()=>(depCol?myDeps:localRows()).filter(x=>srvOf(x)===srv);
 const decMap={}; let decCol=null, seenCol=null;
 const stOf=r=>(depCol&&decMap[r.id]&&decMap[r.id].status)||'pending';
 const stLabel=r=>{const t=stOf(r);return t==='approved'?(isWd(r)?'Paid':'Added'):t==='rejected'?(isWd(r)?'Rejected, refunded':'Rejected'):'Pending';};
@@ -1067,11 +1102,11 @@ async function copyText(t){
   try{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}
 }
 function mkLi(left,right){const li=document.createElement('li'),l=document.createElement('span'),r=document.createElement('span');l.textContent=left;r.className='bankstatus';if(typeof right==='string')r.textContent=right;else r.append(...right);li.append(l,r);return li;}
-const paidOut=u=>allDeps.filter(x=>x.uid===u&&isWd(x)&&stOf(x)==='approved').reduce((s,x)=>s+(x.amount||0),0);
-const paidBy=u=>allDeps.filter(x=>x.uid===u&&!isWd(x)&&stOf(x)==='approved').reduce((s,x)=>s+(x.amount||0),0);
+const paidOut=(u,sv)=>allDeps.filter(x=>x.uid===u&&srvOf(x)===sv&&isWd(x)&&stOf(x)==='approved').reduce((s,x)=>s+(x.amount||0),0);
+const paidBy=(u,sv)=>allDeps.filter(x=>x.uid===u&&srvOf(x)===sv&&!isWd(x)&&stOf(x)==='approved').reduce((s,x)=>s+(x.amount||0),0);
 function renderBank(){
   if(!me()) return;
-  $('#bankPlayer').textContent=me().name; $('#wdPlayer').textContent=me().name;
+  $('#bankPlayer').textContent=me().name+' · '+SRVS[srv].name; $('#wdPlayer').textContent=me().name+' · '+SRVS[srv].name;
   const rows=mine().slice(0,8), ul=$('#bankList'); ul.innerHTML='';
   if(!rows.length){const li=document.createElement('li');li.textContent='No operations yet.';ul.append(li);}
   rows.forEach(x=>ul.append(mkLi((isWd(x)?'Withdrawal ':'Deposit ')+fmt(x.amount)+' · '+new Date(x.ts).toLocaleDateString('en-GB'),stLabel(x))));
@@ -1089,11 +1124,11 @@ function renderBank(){
       let left;
       if(isWd(r)){
         const cmd='/pay '+r.name+' '+shortAmt(r.amount);
-        left=r.name+' wants '+fmt(r.amount)+' · '+tfmt(r.ts)+' · total deposited '+fmt(paidBy(r.uid))+' · already withdrawn '+fmt(paidOut(r.uid));
+        left=SRVS[srvOf(r)].name+' - '+r.name+' : '+fmt(r.amount)+' (withdraw) · '+tfmt(r.ts)+' · total deposited '+fmt(paidBy(r.uid,srvOf(r)))+' · already withdrawn '+fmt(paidOut(r.uid,srvOf(r)));
         const cp=mk('Copy /pay','',async()=>{cp.textContent=(await copyText(cmd))?'Copied ✓':cmd;});
         w.append(cp,mk('Paid','primary',()=>setDep(r,'approved')),mk('Reject','',()=>setDep(r,'rejected')));
       }else{
-        left=r.name+' sent '+fmt(r.amount)+' · '+tfmt(r.ts);
+        left=SRVS[srvOf(r)].name+' - '+r.name+' : '+fmt(r.amount)+' · '+tfmt(r.ts);
         w.append(mk('Approve','primary',()=>setDep(r,'approved')),mk('Reject','',()=>setDep(r,'rejected')));
       }
       (isWd(r)?wl:dl).append(mkLi(left,[w]));
@@ -1101,11 +1136,11 @@ function renderBank(){
     const hl=$('#staffHist'); hl.innerHTML='';
     const done=allDeps.filter(x=>stOf(x)!=='pending').slice(0,12);
     if(!done.length){const li=document.createElement('li');li.textContent='Nothing yet.';hl.append(li);}
-    done.forEach(x=>hl.append(mkLi((isWd(x)?'Withdrawal · ':'Deposit · ')+x.name+' · '+fmt(x.amount)+' · '+tfmt(x.ts),stLabel(x))));
+    done.forEach(x=>hl.append(mkLi((isWd(x)?'Withdrawal · ':'Deposit · ')+SRVS[srvOf(x)].name+' - '+x.name+' : '+fmt(x.amount)+' · '+tfmt(x.ts),stLabel(x))));
   }
   updateStaff();
 }
-const baseTitle=document.title; let actx=null, toastT=null;
+let baseTitle=document.title; let actx=null, toastT=null;
 function updateStaff(){
   const on=!!(isOwner&&depCol), btn=$('#openStaff'); btn.hidden=!on; if(!on) return;
   const pend=allDeps.filter(x=>stOf(x)==='pending'), pd=pend.filter(x=>!isWd(x)), pw=pend.filter(isWd);
@@ -1117,13 +1152,13 @@ function updateStaff(){
 document.addEventListener('pointerdown',()=>{try{if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();}catch(e){}});
 function beep(){try{if(!actx) return; [0,.22].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i?1100:820;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.start(t);o.stop(t+.22);});}catch(e){}}
 function staffAlert(r){
-  const txt=(isWd(r)?'New withdrawal: ':'New deposit: ')+r.name+' · '+fmt(r.amount);
+  const txt=(isWd(r)?'New withdrawal: ':'New deposit: ')+SRVS[srvOf(r)].name+' - '+r.name+' : '+fmt(r.amount);
   beep();
   const t=$('#toast'); t.textContent=txt; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{t.hidden=true;},9000);
   t.onclick=()=>{t.hidden=true;$('#staffModal').hidden=false;renderBank();};
   try{if('Notification' in window&&Notification.permission==='granted') new Notification('MAF · '+txt);}catch(e){}
 }
-function setDep(r,st,by){if(!decCol)return Promise.resolve(); return decCol.doc(r.id).set({uid:r.uid,name:r.name,kind:isWd(r)?'withdraw':'deposit',amount:r.amount,status:st,ts:Date.now(),by:by||'owner'}).catch(()=>{});}
+function setDep(r,st,by){if(!decCol)return Promise.resolve(); return decCol.doc(r.id).set({uid:r.uid,name:r.name,kind:isWd(r)?'withdraw':'deposit',srv:srvOf(r),amount:r.amount,status:st,ts:Date.now(),by:by||'owner'}).catch(()=>{});}
 function showOk(a,title,txt){$('#okTitle').textContent=title||'Money add success';$('#okTxt').textContent=txt||('+'+fmt(a)+' coins were added to your account.');$('#okModal').hidden=false;}
 $('#okBtn').addEventListener('click',()=>{$('#okModal').hidden=true;});
 
@@ -1158,20 +1193,20 @@ function genCmd(){
   awaiting={amount:a,copied:false};
   $('#payCmd').textContent='/pay mafia69hz '+shortAmt(a);
   $('#payBox').hidden=false; $('#payDone').hidden=false; $('#payCopy').textContent='Copy';
-  bmsg('Copy the command, run it on donutsmp.net, then come back here.');
+  bmsg('Copy the command, run it on '+SRVS[srv].ip+', then come back here.');
 }
 $('#payCopy').addEventListener('click',async()=>{
   const ok=await copyText($('#payCmd').textContent);
   $('#payCopy').textContent=ok?'Copied ✓':'Copy manually';
   if(awaiting) awaiting.copied=true;
 });
-function openConfirm(){ if(!awaiting) return; $('#confTxt').textContent='Did you run '+$('#payCmd').textContent+' on donutsmp.net?'; $('#bankModal').hidden=true; $('#confModal').hidden=false; }
+function openConfirm(){ if(!awaiting) return; $('#confTxt').textContent='Did you run '+$('#payCmd').textContent+' on '+SRVS[srv].ip+'?'; $('#bankModal').hidden=true; $('#confModal').hidden=false; }
 $('#payDone').addEventListener('click',openConfirm);
 $('#confNo').addEventListener('click',()=>{$('#confModal').hidden=true;$('#bankModal').hidden=false;});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&awaiting&&awaiting.copied&&$('#confModal').hidden&&!$('#bankModal').hidden) openConfirm(); });
 $('#confYes').addEventListener('click',async()=>{
   $('#confModal').hidden=true; if(!awaiting) return;
-  const rec={kind:'deposit',uid:U(),name:me().name,amount:awaiting.amount,status:'pending',credited:false,ts:Date.now()};
+  const rec={kind:'deposit',srv:srv,uid:U(),name:me().name,amount:awaiting.amount,status:'pending',credited:false,ts:Date.now()};
   try{
     if(depCol) await depCol.add(rec); else saveLocal(rec);
     awaiting=null; $('#payBox').hidden=true; $('#payDone').hidden=true; $('#bankAmount').value='';
@@ -1191,12 +1226,12 @@ $('#wdGo').addEventListener('click',async()=>{
   if((p.wagerLeft||0)>0){bmsg('You must wager '+fmt(p.wagerLeft)+' more coins before you can withdraw. Deposits, promo codes and gifts have to be played once.');return;}
   if(mine().some(x=>isWd(x)&&stOf(x)==='pending')){bmsg('You already have a pending withdrawal.');return;}
   wdBusy=true;
-  const rec={kind:'withdraw',uid:U(),name:p.name,amount:a,status:'pending',refunded:false,wagerLeft:p.wagerLeft||0,ts:Date.now()};
+  const rec={kind:'withdraw',srv:srv,uid:U(),name:p.name,amount:a,status:'pending',refunded:false,wagerLeft:p.wagerLeft||0,ts:Date.now()};
   try{ if(depCol) await depCol.add(rec); else saveLocal(rec); }
   catch(e){wdBusy=false;bmsg('Could not send the request. Try again.');return;}
   p.balance-=a; persist(); renderWallet(-1); logHand('Withdrawal',-a);
   $('#wdAmount').value=''; wdBusy=false;
-  bmsg('Request sent. mafia69hz will send you '+fmt(a)+' on DonutSMP after checking.'); renderBank();
+  bmsg('Request sent. mafia69hz will send you '+fmt(a)+' on '+SRVS[srv].name+' after checking.'); renderBank();
 });
 const lineKey=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
 const hashLine=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36);};
@@ -1430,7 +1465,7 @@ function openProfile(){
     box.append(lv,bar,g,id);
     if(isOwner){
       const sec=mk('div','margin-top:12px;border-top:1px solid #5c2b44;padding-top:12px');
-      sec.append(mk('b','','🌧 Start a rain (staff)'));
+      sec.append(mk('b','','🌧 Start a rain on '+SRVS[srv].name+' (staff)'));
       const row=mk('div','display:flex;gap:8px;margin:8px 0');
       const am=mk('input','flex:2;min-width:0'); am.placeholder='coins: 10m'; am.value='10m'; am.setAttribute('aria-label','Rain coins');
       const mi=mk('input','flex:1;min-width:0'); mi.placeholder='time: 30m / 2h'; mi.value='5m'; mi.setAttribute('aria-label','Rain duration');
@@ -1483,8 +1518,8 @@ function startSocial(db){
     snap.docs.forEach(d=>{
       const r=d.data(); if(r.claimed||!Number.isSafeInteger(r.amount)||r.amount<1) return;
       db.runTransaction(async tx=>{const x=await tx.get(d.ref); if(!x.exists||x.data().claimed) throw new Error('done'); tx.update(d.ref,{claimed:true});})
-        .then(()=>{const p=me(); p.balance+=r.amount; p.wagerLeft=(p.wagerLeft||0)+r.amount; persist(); renderWallet(1); logHand('Received',r.amount);
-          showOk(r.amount,'Payment received',(r.fromName||'A player')+' sent you '+fmt(r.amount)+' coins.');}).catch(()=>{});
+        .then(()=>inSrv(srvOf(r),()=>{const p=me(); p.balance+=r.amount; p.wagerLeft=(p.wagerLeft||0)+r.amount; persist(); renderWallet(1); logHand('Received',r.amount);
+          showOk(r.amount,'Payment received',(r.fromName||'A player')+' sent you '+fmt(r.amount)+' coins on '+SRVS[srvOf(r)].name+'.');})).catch(()=>{});
     });
   },()=>{});
 }
@@ -1507,7 +1542,7 @@ async function chatCmd(text){
       const t=await findPlayer(who,scoresCol); if(!t){cNote('Player "'+who+'" not found. They must have played at least once.');return;}
       if(t.id===uid){cNote('You cannot pay yourself.');return;}
       p.balance-=a; persist(); renderWallet(-1);
-      try{await dbx.collection('transfers').add({from:uid,fromName:p.name,to:t.id,toName:t.name,amount:a,claimed:false,ts:Date.now()});}
+      try{await dbx.collection('transfers').add({from:uid,fromName:p.name,to:t.id,toName:t.name,amount:a,claimed:false,srv:srv,ts:Date.now()});}
       catch(e){p.balance+=a; persist(); renderWallet(1); cNote('Payment failed: '+((e&&e.code)||'error'));return;}
       logHand('Sent',-a); cNote('Sent '+fmt(a)+' coins to '+t.name+'.'); return;
     }
@@ -1541,7 +1576,7 @@ async function rainStart(a,mins){
   try{
     const ref=dbx.collection('rain').doc('current'), cur=await ref.get();
     if(cur.exists&&cur.data().status!=='paid'&&Date.now()<cur.data().endsAt+120000) return 'A rain is already running.';
-    await ref.set({rid:'r'+Date.now(),pool:a,start:Date.now(),endsAt:Date.now()+mins*60000,status:'open',by:me().name});
+    await ref.set({rid:'r'+Date.now(),pool:a,start:Date.now(),endsAt:Date.now()+mins*60000,status:'open',srv:srv,by:me().name});
     return 'Rain started: '+fmt(a)+' for '+durTxt(mins)+'.';
   }catch(e){return 'Could not start the rain: '+((e&&e.code)||'error');}
 }
@@ -1568,10 +1603,10 @@ function rainBuild(){
   root.append(top,rainEls.info); box.append(root);
   rainEls.join.onclick=rainJoin; rainEls.tip.onclick=rainTip;
 }
-function rainOpen(){return !!rainCur&&rainCur.status==='open'&&Date.now()<rainCur.endsAt;}
+function rainOpen(){return !!rainCur&&srvOf(rainCur)===srv&&rainCur.status==='open'&&Date.now()<rainCur.endsAt;}
 function drawRain(){
   rainBuild(); if(!rainEls.root) return;
-  const c=rainCur, n=rainJoins.length, joined=rainJoins.some(j=>j.id===uid);
+  const c=(rainCur&&srvOf(rainCur)===srv)?rainCur:null, n=rainJoins.length, joined=rainJoins.some(j=>j.id===uid);
   if(!c){rainEls.pool.textContent='🌧 No rain yet'; rainEls.state.textContent='Staff start a rain with /rain'; rainEls.info.textContent=''; rainEls.join.hidden=rainEls.tip.hidden=true; return;}
   const open=rainOpen(), left=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));
   rainEls.pool.textContent='🌧 '+fmt(c.pool); rainEls.join.hidden=rainEls.tip.hidden=!open;
@@ -1613,12 +1648,12 @@ function rainTip(){
 }
 async function rainFinalize(){
   if(!isOwner||rainBusy||!rainCur||rainCur.status!=='open'||Date.now()<rainCur.endsAt||!decCol) return;
-  rainBusy=true; const ref=rainDb.collection('rain').doc('current');
+  rainBusy=true; const ref=rainDb.collection('rain').doc('current'), rsv=srvOf(rainCur);
   try{
     const js=(await ref.collection('joins').where('rid','==',rainCur.rid).get()).docs;
     const pool=await rainDb.runTransaction(async tx=>{const x=await tx.get(ref); const r=x.data(); if(!r||r.status!=='open') throw new Error('done'); tx.update(ref,{status:'paying'}); return r.pool;});
     const n=js.length, share=n?Math.floor(pool/n):0;
-    if(share>=1) await Promise.all(js.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'gift',amount:share,status:'approved',ts:Date.now(),by:'rain'})));
+    if(share>=1) await Promise.all(js.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'gift',srv:rsv,amount:share,status:'approved',ts:Date.now(),by:'rain'})));
     await ref.update({status:'paid',share:share,n:n});
   }catch(e){}
   rainBusy=false;
@@ -1638,26 +1673,27 @@ $('#codeForm').addEventListener('submit',async e=>{
   try{
     const amt=await fb.db.runTransaction(async tx=>{
       const d=await tx.get(ref); if(!d.exists) throw new Error('nocode'); const c=d.data();
+      if(srvOf(c)!==srv) throw new Error('wrong:'+srvOf(c));
       if((c.uses||0)>=c.maxUses) throw new Error('used');
       if((await tx.get(rr)).exists) throw new Error('already');
       tx.update(ref,{uses:(c.uses||0)+1}); tx.set(rr,{name:me().name,ts:Date.now()}); return c.amount;
     });
     const p=me(); p.balance+=amt; p.wagerLeft=(p.wagerLeft||0)+amt; persist(); renderWallet(1); logHand('Code',amt); $('#codeIn').value=''; m.textContent='';
-    showOk(amt,'Code redeemed','+'+fmt(amt)+' coins were added to your account.');
-  }catch(err){const c=String(err&&err.message);m.textContent=c==='nocode'?'This code does not exist.':c==='used'?'This code has no uses left.':c==='already'?'You already used this code.':'Could not redeem the code.';}
+    showOk(amt,'Code redeemed','+'+fmt(amt)+' coins were added to your '+SRVS[srv].name+' account.');
+  }catch(err){const c=String(err&&err.message);m.textContent=c==='nocode'?'This code does not exist.':c.startsWith('wrong:')?'This code only works on '+SRVS[c.slice(6)].name+'. Go back and pick that server.':c==='used'?'This code has no uses left.':c==='already'?'You already used this code.':'Could not redeem the code.';}
 });
 ['#cdName','#cdAmt','#cdUses'].forEach(q=>$(q).addEventListener('keydown',e=>{if(e.key==='Enter')$('#cdMake').click();}));
 $('#cdRandom').addEventListener('click',()=>{$('#cdName').value='';$('#cdMake').click();});
 $('#cdMake').addEventListener('click',async()=>{
-  const o=$('#cdOut'), amt=parseAmt($('#cdAmt').value), n=parseInt($('#cdUses').value,10);
+  const o=$('#cdOut'), amt=parseAmt($('#cdAmt').value), n=parseInt($('#cdUses').value,10), csv=$('#cdSrv').value==='winter'?'winter':'donut';
   let code=cdOf($('#cdName').value); if(!code){const L='ABCDEFGHJKLMNPQRSTUVWXYZ',D='23456789';do{code=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(L+D)[b%(L.length+D.length)]).join('');}while(!/[A-Z]/.test(code)||!/[2-9]/.test(code));}
   if(!fb||!isOwner){o.textContent='Only staff can create codes.';return;}
   if(!Number.isSafeInteger(amt)||amt<1){o.textContent='Type how many coins the code gives in the "coins" box, e.g. 1m, 500k or 2.5m.';return;}
   if(!(n>=1&&n<=100000)){o.textContent='Enter how many uses, e.g. 10.';return;}
-  try{await fb.db.collection('codes').doc(code).set({amount:amt,maxUses:n,uses:0,ts:Date.now()});o.textContent='Code created: '; const big=document.createElement('b'); big.textContent=code; big.style.cssText='font:700 22px monospace;letter-spacing:.12em;margin:0 10px;color:#ffd166;user-select:all';
+  try{await fb.db.collection('codes').doc(code).set({amount:amt,maxUses:n,uses:0,srv:csv,ts:Date.now()});o.textContent='Code created: '; const big=document.createElement('b'); big.textContent=code; big.style.cssText='font:700 22px monospace;letter-spacing:.12em;margin:0 10px;color:#ffd166;user-select:all';
     const cp=document.createElement('button'); cp.type='button'; cp.className='btn small primary'; cp.textContent='Copy code';
     const doCopy=async()=>{try{await navigator.clipboard.writeText(code);}catch(e){const t=document.createElement('textarea');t.value=code;document.body.append(t);t.select();try{document.execCommand('copy');}catch(_){}t.remove();} cp.textContent='Copied ✓';};
-    cp.onclick=doCopy; o.append(big,cp); o.append(document.createTextNode('  '+fmt(amt)+' coins · '+n+' uses')); doCopy(); $('#cdName').value='';}
+    cp.onclick=doCopy; o.append(big,cp); o.append(document.createTextNode('  '+fmt(amt)+' coins · '+n+' uses · only on '+SRVS[csv].name)); doCopy(); $('#cdName').value='';}
   catch(err){const c=(err&&err.code)||err;o.textContent='Error: '+c+(c==='permission-denied'?' · Firestore rules do not allow this. Logged in as '+authEmail+'. Publish firestore.rules in Firebase > Firestore > Rules.':'');}
 });
 function listCodes(db){
@@ -1665,7 +1701,7 @@ function listCodes(db){
     const ul=$('#cdList'); ul.innerHTML='';
     if(snap.empty){const li=document.createElement('li');li.textContent='No codes yet.';ul.append(li);return;}
     snap.docs.forEach(d=>{const c=d.data(), b=document.createElement('button');b.className='btn small danger';b.type='button';b.textContent='Delete';b.onclick=()=>d.ref.delete().catch(()=>{});
-      ul.append(mkLi(d.id+' · '+fmt(c.amount)+' · '+(c.uses||0)+'/'+c.maxUses+' used',[b]));});
+      ul.append(mkLi(SRVS[srvOf(c)].name+' - '+d.id+' : '+fmt(c.amount)+' · '+(c.uses||0)+'/'+c.maxUses+' used',[b]));});
   },()=>{});
 }
 function startDeposits(db){
@@ -1681,32 +1717,35 @@ function startDeposits(db){
   },()=>{});
   (isOwner?decCol.orderBy('ts','desc').limit(400):decCol.where('uid','==',U()).limit(400)).onSnapshot(snap=>{
     snap.docs.forEach(d=>{decMap[d.id]=d.data();});
-    const p=me(); p.credited=p.credited||[];
     snap.docs.forEach(d=>{
-      const r=d.data(), id=d.id;
-      if(!r||r.uid!==U()||p.credited.includes(id)) return;
-      if(!Number.isSafeInteger(r.amount)||r.amount<1) return;
-      if(r.kind==='withdraw'){
-        if(r.status!=='rejected') return;
-        p.credited.push(id); p.balance+=r.amount; persist(); renderWallet(1); logHand('Withdrawal refunded',r.amount);
-        showOk(r.amount,'Withdrawal rejected',fmt(r.amount)+' coins were returned to your account.');
-      }else if(r.kind==='take'){
-        if(r.status!=='approved') return;
-        const t=Math.min(p.balance,r.amount); p.credited.push(id); p.balance-=t; persist(); renderWallet(-1); logHand('Removed',-t);
-        showOk(0,'Coins removed','Staff removed '+fmt(t)+' coins from your account.');
-      }else if(r.status==='approved'){
-        p.credited.push(id); p.balance+=r.amount; p.wagerLeft=(p.wagerLeft||0)+r.amount; persist(); renderWallet(1); logHand('Deposit',r.amount); showOk(r.amount);
-      }
+      const r=d.data(), id=d.id, sv=srvOf(r);
+      if(!r||r.uid!==U()) return;
+      inSrv(sv,()=>{
+        const p=me(); p.credited=p.credited||[]; const SN=SRVS[sv].name;
+        if(p.credited.includes(id)) return;
+        if(!Number.isSafeInteger(r.amount)||r.amount<1) return;
+        if(r.kind==='withdraw'){
+          if(r.status!=='rejected') return;
+          p.credited.push(id); p.balance+=r.amount; persist(); renderWallet(1); logHand('Withdrawal refunded',r.amount);
+          showOk(r.amount,'Withdrawal rejected',fmt(r.amount)+' coins were returned to your '+SN+' account.');
+        }else if(r.kind==='take'){
+          if(r.status!=='approved') return;
+          const t=Math.min(p.balance,r.amount); p.credited.push(id); p.balance-=t; persist(); renderWallet(-1); logHand('Removed',-t);
+          showOk(0,'Coins removed','Staff removed '+fmt(t)+' coins from your '+SN+' account.');
+        }else if(r.status==='approved'){
+          p.credited.push(id); p.balance+=r.amount; p.wagerLeft=(p.wagerLeft||0)+r.amount; persist(); renderWallet(1); logHand('Deposit',r.amount); showOk(r.amount,'Money add success','+'+fmt(r.amount)+' coins were added to your '+SN+' account.');
+        }
+      });
     });
     refresh();
   },()=>{});
 }
 function showGame(){
-  $('#login').hidden=true; $('#game').hidden=false; $('#who').hidden=false; $('#codeForm').hidden=false;
-  $('#pname').textContent=me().name;
+  $('#login').hidden=true; $('#srvPick').hidden=true; $('#game').hidden=false; $('#who').hidden=false; $('#codeForm').hidden=false;
+  $('#pname').textContent=me().name; applySrvUi();
   [()=>renderWallet(0),renderLedger,renderBoard,renderBank,startLive].forEach(f=>{try{const r=f(); if(r&&r.catch) r.catch(()=>{});}catch(e){console.error(e);}});
 }
-function showLogin(){$('#login').hidden=false;$('#game').hidden=true;$('#who').hidden=true;}
+function showLogin(){$('#login').hidden=false;$('#srvPick').hidden=true;$('#game').hidden=true;$('#who').hidden=true;$('#codeForm').hidden=true;}
 async function doAuth(create){
   const err=$('#loginErr'), raw=$('#name').value.replace(/^@/,'').replace(/\s+/g,'').trim(), pw=$('#pass').value, isMail=raw.includes('@'), n=isMail?STAFF:raw;
   if(!fb){err.textContent='The site is not connected to Firebase yet (config missing in the code).';return;}
@@ -1737,12 +1776,23 @@ const useCap=async n=>{
 let liveStarted=false, dbx=null, scoresCol=null, lastPushed=null, pushT=null, isOwner=false;
 const safeName=v=>(typeof v==='string'&&/^[A-Za-z0-9_]{1,16}$/.test(v))?v:'Player';
 function pushScore(){
-  if(!scoresCol||!uid||!me()) return;
+  if(!scoresCol||!uid||!baseKey) return;
   clearTimeout(pushT);
   pushT=setTimeout(async()=>{
-    const bal=me().balance, wag=(me().st&&me().st.w)||0, key=bal+':'+wag; if(key===lastPushed) return; lastPushed=key;
-    try{await scoresCol.doc(uid).set({name:me().name,k:me().name.toLowerCase(),bal:bal,wag:wag,ts:Date.now()});}catch(e){lastPushed=null;}
+    const d={name:baseName,k:baseKey,ts:Date.now()}; let key='';
+    ['donut','winter'].forEach(sv=>{const p=store.profiles[profKey(baseKey,sv)]; if(!p) return; const w=(p.st&&p.st.w)||0; d[sv==='winter'?'balW':'bal']=p.balance; d[sv==='winter'?'wagW':'wag']=w; key+=p.balance+':'+w+'|';});
+    if(key===lastPushed) return; lastPushed=key;
+    try{await scoresCol.doc(uid).set(d,{merge:true});}catch(e){lastPushed=null;}
   },2500);
+}
+let boardUn=[];
+function subBoards(){ /* leaderboards of the server you are on */
+  if(!scoresCol) return;
+  boardUn.forEach(f=>{try{f();}catch(e){}}); boardUn=[]; wagBoard=[]; sharedBoard=null; try{renderBoard();lbRender();}catch(e){}
+  const FB=srv==='winter'?'balW':'bal', FW=srv==='winter'?'wagW':'wag';
+  const row=d=>{const x=d.data();return {id:d.id,name:x.name,bal:x[FB],wag:x[FW]};};
+  boardUn.push(scoresCol.orderBy(FW,'desc').limit(20).onSnapshot(snap=>{wagBoard=snap.docs.map(row).filter(r=>typeof r.wag==='number'&&r.name);try{lbRender();}catch(e){}},()=>{}));
+  boardUn.push(scoresCol.orderBy(FB,'desc').limit(10).onSnapshot(snap=>{sharedBoard=snap.docs.map(row).filter(r=>typeof r.bal==='number'&&r.name);renderBoard();},()=>{}));
 }
 function renderPeers(ch){
   const seen=new Map();
@@ -1800,11 +1850,7 @@ async function startLive(){
     if(!snap.metadata.fromCache) note.textContent=canWrite?'Messages older than 7 days are deleted.':'You have read-only access to the chat.';
     renderChat(snap.docs.map(d=>Object.assign({id:d.id},d.data())).reverse(),col);
   },err=>{clearTimeout(loadT);console.error('chat',err);note.textContent='Chat error: '+((err&&err.code)||'unknown')+(err&&err.code==='permission-denied'?' (publish the Firestore rules)':'');});
-  scoresCol.orderBy('wag','desc').limit(20).onSnapshot(snap=>{wagBoard=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.wag==='number'&&r.name);try{lbRender();}catch(e){}},()=>{});
-  scoresCol.orderBy('bal','desc').limit(10).onSnapshot(snap=>{
-    sharedBoard=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.bal==='number'&&r.name);
-    renderBoard();
-  },()=>{});
+  subBoards();
   if(canWrite){$('#chatText').disabled=false;$('#chatSend').disabled=false;}
   let last=0;
   $('#chatForm').addEventListener('submit',async e=>{
@@ -1829,8 +1875,8 @@ async function gift(all){
   try{
     const snap=all?await fb.db.collection('users').get():await fb.db.collection('users').where('k','==',nm).get();
     if(snap.empty){out.textContent='No players found.';return;}
-    await Promise.all(snap.docs.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'gift',amount:a,status:'approved',ts:Date.now(),by:'owner'})));
-    out.textContent='Sent '+fmt(a)+' to '+snap.size+(snap.size===1?' player.':' players.');
+    await Promise.all(snap.docs.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'gift',srv:($('#giftSrv').value==='winter'?'winter':'donut'),amount:a,status:'approved',ts:Date.now(),by:'owner'})));
+    out.textContent='Sent '+fmt(a)+' to '+snap.size+(snap.size===1?' player':' players')+' on '+SRVS[($('#giftSrv').value==='winter'?'winter':'donut')].name+'.';
   }catch(ex){out.textContent='Error: '+((ex&&ex.message)||ex);}
 }
 async function takeCoins(){
@@ -1838,24 +1884,66 @@ async function takeCoins(){
   if(!fb||!decCol||!isStaffEmail(authEmail)){out.textContent='Only staff can take coins.';return;}
   if(!nm){out.textContent='Enter the player name.';return;}
   if(!Number.isSafeInteger(a)||a<1){out.textContent='Enter the amount to take, e.g. 1m.';return;}
-  if(!confirm('Take '+fmt(a)+' coins from '+nm+'?')) return;
+  if(!confirm('Take '+fmt(a)+' coins from '+nm+' on '+SRVS[($('#giftSrv').value==='winter'?'winter':'donut')].name+'?')) return;
   try{
     const snap=await fb.db.collection('users').where('k','==',nm).get();
     if(snap.empty){out.textContent='Player not found.';return;}
-    await Promise.all(snap.docs.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'take',amount:a,status:'approved',ts:Date.now(),by:'owner'})));
-    out.textContent='Took up to '+fmt(a)+' from '+snap.docs[0].data().name+'. It applies when the player is online.';
+    await Promise.all(snap.docs.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'take',srv:($('#giftSrv').value==='winter'?'winter':'donut'),amount:a,status:'approved',ts:Date.now(),by:'owner'})));
+    out.textContent='Took up to '+fmt(a)+' from '+snap.docs[0].data().name+' on '+SRVS[($('#giftSrv').value==='winter'?'winter':'donut')].name+'. It applies when the player is online.';
   }catch(ex){out.textContent='Error: '+((ex&&ex.message)||ex);}
 }
 $('#giftTake').addEventListener('click',takeCoins);
 $('#giftOne').addEventListener('click',()=>gift(false));
 $('#giftAll').addEventListener('click',()=>gift(true));
+/* ---------- server lobby (WinterSMP / DonutSMP) ---------- */
+function srvIcon(sv,id){
+  if(sv==='winter'){
+    let arms=''; for(let i=0;i<6;i++) arms+='<g transform="rotate('+i*60+')"><path d="M0 0V-31M0 -17L-7.5 -24.5M0 -17L7.5 -24.5M0 -26L-5 -31M0 -26L5 -31"/></g>';
+    return '<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="wg'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12306d"/><stop offset="1" stop-color="#071230"/></linearGradient></defs><rect x="3" y="3" width="90" height="90" rx="22" fill="url(#wg'+id+')" stroke="#4aa3ff" stroke-width="3"/><g transform="translate(48 48)" fill="none" stroke="#bfe3ff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">'+arms+'<circle r="4" fill="#bfe3ff" stroke="none"/></g></svg>';
+  }
+  return '<svg viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="dg'+id+'" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#c7defe"/><stop offset=".55" stop-color="#3d86ff"/><stop offset="1" stop-color="#1d4ed8"/></radialGradient></defs><circle cx="48" cy="53" r="41" fill="#b9772f"/><circle cx="48" cy="48" r="41" fill="url(#dg'+id+')" stroke="#0a1330" stroke-width="3"/><circle cx="48" cy="48" r="13" fill="#071230" stroke="#0a1330" stroke-width="3"/><g stroke-width="4.6" stroke-linecap="round"><path d="M20 38l8 3" stroke="#fff"/><path d="M42 17l2 8" stroke="#e11d2e"/><path d="M68 24l-5 6" stroke="#fff"/><path d="M76 50l-8 1" stroke="#e11d2e"/><path d="M66 74l-6-5" stroke="#fff"/><path d="M40 78l3-7" stroke="#e11d2e"/><path d="M19 62l8-2" stroke="#fff"/></g></svg>';
+}
+function showPick(){
+  $('#login').hidden=true; $('#game').hidden=true; $('#who').hidden=true; $('#codeForm').hidden=true; $('#srvPick').hidden=false;
+  $('#srvWho').textContent=baseName; srvChosen=false;
+  $('#brandSrv').textContent='WinterSMP & DonutSMP'; $('#brandIco').innerHTML=''; $('#backSrv').hidden=true; baseTitle='MAF WinterSMP & DonutSMP Gambling'; document.title=baseTitle;
+  const g=$('#srvGrid'); g.innerHTML='';
+  ['winter','donut'].forEach(sv=>{
+    const p=store.profiles[profKey(baseKey,sv)];
+    const b=document.createElement('button'); b.type='button'; b.className='srvcard '+sv; b.dataset.s=sv;
+    b.innerHTML='<span class="srvic">'+srvIcon(sv,'L'+sv)+'</span><b class="srvn">'+SRVS[sv].name+'</b><span class="srvip">'+SRVS[sv].ip+'</span><span class="srvbal"></span><span class="srvgo">Play →</span>';
+    b.querySelector('.srvbal').textContent=p?('Your balance: '+fmt(p.balance)):'New here: you start with '+fmt(START)+' coins';
+    b.onclick=()=>chooseServer(sv); g.append(b);
+  });
+}
+function applySrvUi(){
+  const S=SRVS[srv];
+  $('#brandSrv').textContent=S.name; $('#brandIco').innerHTML=srvIcon(srv,'H'); $('#backSrv').hidden=false;
+  baseTitle='MAF '+S.name+' Gambling'; document.title=baseTitle; try{updateStaff();}catch(e){}
+  $('#depIp').textContent=S.ip;
+}
+function chooseServer(sv){
+  const first=!liveStarted;
+  srv=sv; ensureProf(sv); store.current=profKey(baseKey,sv); persist(); srvChosen=true;
+  awaiting=null; $('#payBox').hidden=true; $('#payDone').hidden=true; $('#bankAmount').value=''; bmsg('Choose an operation.');
+  document.querySelector('.table').classList.add('inlobby');
+  showGame();
+  if(!first){ subBoards(); lastPushed=null; try{renderBank();drawRain();}catch(e){} }
+  pushScore();
+}
+$('#backSrv').addEventListener('click',()=>{
+  if(busy) return;
+  ['#bankModal','#staffModal','#confModal'].forEach(q=>{$(q).hidden=true;});
+  showPick();
+});
+$('#srvOut').addEventListener('click',()=>$('#logout').click());
 if(fb){
   fb.auth.onAuthStateChanged(u=>{
     if(!u){showLogin();return;}
     uid=u.uid; authEmail=u.email||'';
     const n=authEmail.toLowerCase()==='robertomihalache266@gmail.com'?STAFF:authEmail.split('@')[0], k=n.toLowerCase();
-    if(!store.profiles[k]) store.profiles[k]={name:n,balance:START,history:[]};
-    store.current=k; persist(); showGame();
+    if(srvChosen&&baseKey===k) return;
+    baseKey=k; baseName=n; showPick();
   });
 }else showLogin();
 
