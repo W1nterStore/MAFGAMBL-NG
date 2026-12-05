@@ -897,7 +897,7 @@ $('#bjDouble').addEventListener('click',()=>{
 
 /* ---------- ROULETTE (rolling strip, 0-14) ---------- */
 const RL_COL=n=>n===0?'green':(n%2?'red':'black');
-const RL_LUCKY=new Set([4,14]);
+const RL_LUCKY=new Set([1,14]);
 const RL_STEP=100, RL_HALF=46, RL_C=6;
 const rTrack=$('#rTrack'), rMsg=$('#rMsg'), rSel=new Set(['red']);
 const rX=(i,o)=>'translateX('+(-(i*RL_STEP+RL_HALF)+(o||0))+'px)';
@@ -1918,7 +1918,7 @@ function xCard(c,faceDown){
     for(let i=0;i<N;i++){
       const a0=wa+i*S-Math.PI/2, a1=a0+S;
       c.beginPath(); c.moveTo(CX,CY); c.arc(CX,CY,128,a0,a1); c.closePath(); c.fillStyle=colr(i); c.fill(); c.strokeStyle='#e8c066'; c.lineWidth=1.5; c.stroke();
-      c.save(); c.translate(CX,CY); c.rotate(a0+S/2); c.fillStyle='#fff'; c.font='700 15px Inter,sans-serif'; c.textAlign='center'; c.fillText(i===4||i===14?'☘':String(i),100,5); c.restore();
+      c.save(); c.translate(CX,CY); c.rotate(a0+S/2); c.fillStyle='#fff'; c.font='700 15px Inter,sans-serif'; c.textAlign='center'; c.fillText((i===1||i===14)?'☘':String(i),100,5); c.restore();
     }
     const hub=c.createRadialGradient(CX-8,CY-8,2,CX,CY,60); hub.addColorStop(0,'#fff6c2'); hub.addColorStop(.4,'#e0a526'); hub.addColorStop(1,'#6b3f06');
     c.fillStyle=hub; c.beginPath(); c.arc(CX,CY,58,0,7); c.fill(); c.strokeStyle='#ffe9a0'; c.lineWidth=3; c.stroke();
