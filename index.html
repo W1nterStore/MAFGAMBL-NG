@@ -468,7 +468,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
     <div class="bankq"><input id="cdName" type="text" placeholder="CODE (optional)" aria-label="Code" autocomplete="off"><input id="cdAmt" type="text" value="1m" placeholder="coins: 1m" aria-label="Coins" autocomplete="off"><input id="cdUses" type="text" value="10" placeholder="uses: 10" inputmode="numeric" aria-label="Number of uses" autocomplete="off"><button class="btn primary small" type="button" id="cdRandom">Random code</button><button class="btn primary small" type="button" id="cdMake">Create with my name</button></div>
     <div class="banknote" id="cdOut" role="status"></div><ul class="banklist" id="cdList"></ul>
     <h4 class="adminh">Give coins</h4>
-    <div class="bankq"><input id="giftName" type="text" placeholder="player name" aria-label="Player name" autocomplete="off"><input id="giftAmt" type="text" placeholder="amount: 1m" aria-label="Amount" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Give to player</button><button class="btn small" type="button" id="giftAll">Give to everyone</button></div>
+    <div class="bankq"><input id="giftName" type="text" placeholder="player name" aria-label="Player name" autocomplete="off"><input id="giftAmt" type="text" placeholder="amount: 1m" aria-label="Amount" autocomplete="off"><button class="btn primary small" type="button" id="giftOne">Give to player</button><button class="btn small" type="button" id="giftAll">Give to everyone</button><button class="btn small danger" type="button" id="giftTake">Take from player</button></div>
     <div class="banknote" id="giftOut" role="status"></div>
   </div>
 </div></div>
@@ -574,7 +574,7 @@ function renderWallet(dir){
   if(dir){balEl.classList.remove('up','down');void balEl.offsetWidth;balEl.classList.add(dir>0?'up':'down');setTimeout(()=>balEl.classList.remove('up','down'),700);}
   $('#broke').classList.toggle('show',p.balance<1);
 }
-const NOGAME=['Code','Deposit','Withdrawal','Withdrawal refunded','Gift','Sent','Received'];
+const NOGAME=['Code','Deposit','Withdrawal','Withdrawal refunded','Gift','Sent','Received','Removed'];
 function logHand(game,net){
   const p=me();
   if(!NOGAME.includes(game)){const st=p.st=p.st||{w:0,g:0,big:0,bigG:'',by:{}}; st.g++; st.by[game]=(st.by[game]||0)+1; if(net>st.big){st.big=net;st.bigG=game;}} p.history=p.history||[]; p.history.unshift({g:game,n:net});
@@ -1239,11 +1239,11 @@ function openProfile(){
       sec.append(mk('b','','🌧 Start a rain (staff)'));
       const row=mk('div','display:flex;gap:8px;margin:8px 0');
       const am=mk('input','flex:2;min-width:0'); am.placeholder='coins: 10m'; am.value='10m'; am.setAttribute('aria-label','Rain coins');
-      const mi=mk('input','flex:1;min-width:0'); mi.placeholder='minutes'; mi.value='5'; mi.inputMode='numeric'; mi.setAttribute('aria-label','Rain minutes');
+      const mi=mk('input','flex:1;min-width:0'); mi.placeholder='time: 30m / 2h'; mi.value='5m'; mi.setAttribute('aria-label','Rain duration');
       row.append(am,mi);
       const out=mk('div','font-size:12px;color:#ffd166;margin-bottom:8px');
       const go=mk('button','','Start rain'); go.className='btn primary'; go.type='button';
-      go.onclick=async()=>{go.disabled=true; out.textContent='…'; out.textContent=await rainStart(parseAmt(am.value),parseFloat(mi.value)); go.disabled=false;};
+      go.onclick=async()=>{go.disabled=true; out.textContent='…'; out.textContent=await rainStart(parseAmt(am.value),parseDur(mi.value)); go.disabled=false;};
       const r2=mk('div','display:flex;gap:8px;margin-bottom:6px');
       const en=mk('button','','End now & pay'); en.className='btn small'; en.type='button';
       const ca=mk('button','','Cancel rain'); ca.className='btn small'; ca.type='button';
@@ -1303,7 +1303,7 @@ async function findPlayer(raw,col){
 async function chatCmd(text){
   const [cmd,who,amt]=text.trim().split(/\s+/), c=(cmd||'').toLowerCase(), p=me();
   try{
-    if(c==='/help'){cNote('Commands: /pay name amount · staff: /ban name · /unban name · /rain amount minutes · /rain end · /rain cancel');return;}
+    if(c==='/help'){cNote('Commands: /pay name amount · staff: /ban name · /unban name · /rain amount time (5m or 2h) · /rain end · /rain cancel');return;}
     if(c==='/pay'){
       const a=parseAmt(amt||'');
       if(!who||!Number.isSafeInteger(a)||a<1){cNote('Use: /pay name amount (example: /pay Steve 500k)');return;}
@@ -1330,20 +1330,25 @@ async function chatCmd(text){
       if(!isOwner){cNote('Only staff can start a rain.');return;}
       if((who||'').toLowerCase()==='cancel'){cNote(await rainStop('cancel'));return;}
       if((who||'').toLowerCase()==='end'){cNote(await rainStop('end'));return;}
-      cNote(await rainStart(parseAmt(who||''),parseFloat(amt))); return;
+      cNote(await rainStart(parseAmt(who||''),amt?parseDur(amt):5)); return;
     }
     cNote('Unknown command. Type /help');
   }catch(e){cNote('Command failed: '+((e&&e.code)||e));}
 }
+function parseDur(v){ /* "30" or "30m" = minutes, "2h" = hours, "1.5h" ok, max 72h */
+  const m=String(v||'').trim().toLowerCase().replace(',','.').match(/^(\d+(?:\.\d+)?)\s*(h|m)?$/); if(!m) return NaN;
+  return parseFloat(m[1])*(m[2]==='h'?60:1);
+}
+const durTxt=m=>m>=60?(Math.round(m/60*10)/10)+' h':Math.round(m)+' min';
 async function rainStart(a,mins){
   if(!isOwner) return 'Only staff can start a rain.';
-  mins=Math.min(60,Math.max(1,mins||5));
+  mins=isNaN(mins)?5:Math.min(4320,Math.max(1,mins));
   if(!Number.isSafeInteger(a)||a<1) return 'Enter the rain amount, e.g. 10m.';
   try{
     const ref=dbx.collection('rain').doc('current'), cur=await ref.get();
     if(cur.exists&&cur.data().status!=='paid'&&Date.now()<cur.data().endsAt+120000) return 'A rain is already running.';
     await ref.set({rid:'r'+Date.now(),pool:a,start:Date.now(),endsAt:Date.now()+mins*60000,status:'open',by:me().name});
-    return 'Rain started: '+fmt(a)+' for '+mins+' min.';
+    return 'Rain started: '+fmt(a)+' for '+durTxt(mins)+'.';
   }catch(e){return 'Could not start the rain: '+((e&&e.code)||'error');}
 }
 async function rainStop(mode){
@@ -1376,7 +1381,7 @@ function drawRain(){
   if(!c){rainEls.pool.textContent='🌧 No rain yet'; rainEls.state.textContent='Staff start a rain with /rain'; rainEls.info.textContent=''; rainEls.join.hidden=rainEls.tip.hidden=true; return;}
   const open=rainOpen(), left=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));
   rainEls.pool.textContent='🌧 '+fmt(c.pool); rainEls.join.hidden=rainEls.tip.hidden=!open;
-  rainEls.state.textContent=open?'Raining · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left':(c.status==='paid'?'Rain finished':'Rain ending…');
+  rainEls.state.textContent=open?'Raining · '+(left>=3600?Math.floor(left/3600)+':'+String(Math.floor(left%3600/60)).padStart(2,'0'):Math.floor(left/60))+':'+String(left%60).padStart(2,'0')+' left':(c.status==='paid'?'Rain finished':'Rain ending…');
   rainEls.info.textContent=''; rainEls.info.append(mk('span','',n+' joined'),mk('span','',c.status==='paid'?(c.share?'Paid '+fmt(c.share)+' each':'No one joined'):'Share about '+fmt(Math.floor(c.pool/Math.max(1,n)))));
   rainEls.join.disabled=joined; rainEls.join.textContent=joined?'Joined ✓':'Join';
 }
@@ -1491,6 +1496,10 @@ function startDeposits(db){
         if(r.status!=='rejected') return;
         p.credited.push(id); p.balance+=r.amount; persist(); renderWallet(1); logHand('Withdrawal refunded',r.amount);
         showOk(r.amount,'Withdrawal rejected',fmt(r.amount)+' coins were returned to your account.');
+      }else if(r.kind==='take'){
+        if(r.status!=='approved') return;
+        const t=Math.min(p.balance,r.amount); p.credited.push(id); p.balance-=t; persist(); renderWallet(-1); logHand('Removed',-t);
+        showOk(0,'Coins removed','Staff removed '+fmt(t)+' coins from your account.');
       }else if(r.status==='approved'){
         p.credited.push(id); p.balance+=r.amount; p.wagerLeft=(p.wagerLeft||0)+r.amount; persist(); renderWallet(1); logHand('Deposit',r.amount); showOk(r.amount);
       }
@@ -1630,6 +1639,20 @@ async function gift(all){
     out.textContent='Sent '+fmt(a)+' to '+snap.size+(snap.size===1?' player.':' players.');
   }catch(ex){out.textContent='Error: '+((ex&&ex.message)||ex);}
 }
+async function takeCoins(){
+  const out=$('#giftOut'), a=parseAmt($('#giftAmt').value), nm=$('#giftName').value.replace(/^@/,'').trim().toLowerCase();
+  if(!fb||!decCol||!isStaffEmail(authEmail)){out.textContent='Only staff can take coins.';return;}
+  if(!nm){out.textContent='Enter the player name.';return;}
+  if(!Number.isSafeInteger(a)||a<1){out.textContent='Enter the amount to take, e.g. 1m.';return;}
+  if(!confirm('Take '+fmt(a)+' coins from '+nm+'?')) return;
+  try{
+    const snap=await fb.db.collection('users').where('k','==',nm).get();
+    if(snap.empty){out.textContent='Player not found.';return;}
+    await Promise.all(snap.docs.map(d=>decCol.add({uid:d.id,name:d.data().name||'',kind:'take',amount:a,status:'approved',ts:Date.now(),by:'owner'})));
+    out.textContent='Took up to '+fmt(a)+' from '+snap.docs[0].data().name+'. It applies when the player is online.';
+  }catch(ex){out.textContent='Error: '+((ex&&ex.message)||ex);}
+}
+$('#giftTake').addEventListener('click',takeCoins);
 $('#giftOne').addEventListener('click',()=>gift(false));
 $('#giftAll').addEventListener('click',()=>gift(true));
 if(fb){
