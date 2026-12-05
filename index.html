@@ -1244,7 +1244,12 @@ function openProfile(){
       const out=mk('div','font-size:12px;color:#ffd166;margin-bottom:8px');
       const go=mk('button','','Start rain'); go.className='btn primary'; go.type='button';
       go.onclick=async()=>{go.disabled=true; out.textContent='…'; out.textContent=await rainStart(parseAmt(am.value),parseFloat(mi.value)); go.disabled=false;};
-      sec.append(row,go,out); box.append(sec);
+      const r2=mk('div','display:flex;gap:8px;margin-bottom:6px');
+      const en=mk('button','','End now & pay'); en.className='btn small'; en.type='button';
+      const ca=mk('button','','Cancel rain'); ca.className='btn small'; ca.type='button';
+      en.onclick=async()=>{out.textContent=await rainStop('end');}; ca.onclick=async()=>{if(!confirm('Cancel the rain? Nobody will be paid.')) return; out.textContent=await rainStop('cancel');};
+      r2.append(en,ca);
+      sec.append(row,go,r2,out); box.append(sec);
     }
   });
 }
@@ -1298,7 +1303,7 @@ async function findPlayer(raw,col){
 async function chatCmd(text){
   const [cmd,who,amt]=text.trim().split(/\s+/), c=(cmd||'').toLowerCase(), p=me();
   try{
-    if(c==='/help'){cNote('Commands: /pay name amount · staff: /ban name · /unban name · /rain amount minutes');return;}
+    if(c==='/help'){cNote('Commands: /pay name amount · staff: /ban name · /unban name · /rain amount minutes · /rain end · /rain cancel');return;}
     if(c==='/pay'){
       const a=parseAmt(amt||'');
       if(!who||!Number.isSafeInteger(a)||a<1){cNote('Use: /pay name amount (example: /pay Steve 500k)');return;}
@@ -1323,6 +1328,8 @@ async function chatCmd(text){
     }
     if(c==='/rain'){
       if(!isOwner){cNote('Only staff can start a rain.');return;}
+      if((who||'').toLowerCase()==='cancel'){cNote(await rainStop('cancel'));return;}
+      if((who||'').toLowerCase()==='end'){cNote(await rainStop('end'));return;}
       cNote(await rainStart(parseAmt(who||''),parseFloat(amt))); return;
     }
     cNote('Unknown command. Type /help');
@@ -1338,6 +1345,15 @@ async function rainStart(a,mins){
     await ref.set({rid:'r'+Date.now(),pool:a,start:Date.now(),endsAt:Date.now()+mins*60000,status:'open',by:me().name});
     return 'Rain started: '+fmt(a)+' for '+mins+' min.';
   }catch(e){return 'Could not start the rain: '+((e&&e.code)||'error');}
+}
+async function rainStop(mode){
+  if(!isOwner) return 'Only staff can do this.';
+  try{
+    const ref=dbx.collection('rain').doc('current'), cur=await ref.get();
+    if(!cur.exists||cur.data().status!=='open') return 'There is no running rain.';
+    if(mode==='cancel'){await ref.update({status:'paid',share:0,n:0,cancelled:true}); return 'Rain cancelled. Nobody was paid.';}
+    await ref.update({endsAt:Date.now()}); return 'Rain ended. Joined players are being paid now.';
+  }catch(e){return 'Could not do it: '+((e&&e.code)||'error');}
 }
 /* ---------- RAIN: timed coin pool shared between everyone who joins ---------- */
 let rainCur=null, rainJoins=[], rainBusy=false, rainDb=null, rainWatch='', rainUnsub=null, rainEls={};
