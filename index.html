@@ -2120,4 +2120,95 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:5
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){set(false);btn.focus();}});
 })();
 </script>
+
+<style id="gfxLayer">
+/* ===== games graphics layer ===== */
+@keyframes gSpinBlur{0%{transform:translateY(-6px)}50%{transform:translateY(6px)}100%{transform:translateY(-6px)}}
+@keyframes gLand{0%{transform:translateY(-26px) scale(.9)}55%{transform:translateY(7px) scale(1.06)}100%{transform:none}}
+@keyframes gAurora{0%{background-position:0 0,100% 100%}100%{background-position:100% 100%,0 0}}
+@keyframes gSpark{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+@keyframes gBorder{to{transform:rotate(360deg)}}
+@keyframes gRain{0%{transform:translate(0,0) scale(.6) rotateY(0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotateY(720deg);opacity:0}}
+@keyframes gPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,79,163,.6)}50%{box-shadow:0 0 24px 4px rgba(255,79,163,.6)}}
+@keyframes gShadow{0%,100%{transform:scaleX(1);opacity:.5}50%{transform:scaleX(.6);opacity:.25}}
+/* lobby cards */
+.gcard{--tx:0deg;--ty:0deg;transform:perspective(700px) rotateX(var(--tx)) rotateY(var(--ty));transform-style:preserve-3d;border:2px solid rgba(255,255,255,.25)!important;
+  background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.28),transparent 55%),var(--g)!important}
+.gcard:hover{transform:perspective(700px) rotateX(var(--tx)) rotateY(var(--ty)) translateY(-8px) scale(1.04)!important;border-color:#fff!important;box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 34px rgba(255,120,190,.55)!important}
+.gcard .gi{font-size:66px!important;filter:drop-shadow(0 12px 12px rgba(0,0,0,.6)) drop-shadow(0 0 20px rgba(255,255,255,.35))!important}
+.gcard:hover .gi{animation:jxFloat 1s ease-in-out infinite;font-size:72px!important;transition:font-size .2s}
+.gcard b{text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.gcard .sp{position:absolute;width:10px;height:10px;pointer-events:none;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:gSpark 2.4s ease-in-out infinite}
+/* stage themes */
+.stage[data-game]{border-radius:18px;padding:18px;border:1px solid rgba(255,255,255,.12);background-size:200% 200%,200% 200%;animation:gAurora 14s ease-in-out infinite alternate}
+.stage[data-game=slots]{background-image:radial-gradient(500px 220px at 20% 0,rgba(255,70,150,.35),transparent),radial-gradient(500px 220px at 90% 100%,rgba(255,200,40,.28),transparent)}
+.stage[data-game=coin]{background-image:radial-gradient(420px 240px at 50% 30%,rgba(255,200,40,.25),transparent),radial-gradient(400px 200px at 90% 100%,rgba(47,123,255,.25),transparent)}
+.stage[data-game=crash]{background-image:radial-gradient(500px 220px at 10% 100%,rgba(255,80,60,.3),transparent),radial-gradient(500px 220px at 90% 0,rgba(124,77,255,.3),transparent)}
+.stage[data-game=bj],.stage[data-game=hilo]{background-image:radial-gradient(520px 300px at 50% 40%,rgba(20,140,80,.55),rgba(8,60,40,.35) 70%,transparent),radial-gradient(300px 200px at 90% 100%,rgba(0,0,0,.4),transparent)}
+.stage[data-game=dice],.stage[data-game=limbo]{background-image:radial-gradient(420px 220px at 80% 0,rgba(76,201,240,.3),transparent),radial-gradient(420px 220px at 10% 100%,rgba(217,70,239,.3),transparent)}
+.stage[data-game=mines]{background-image:radial-gradient(420px 220px at 50% 0,rgba(255,90,60,.25),transparent),radial-gradient(420px 220px at 50% 100%,rgba(76,201,240,.22),transparent)}
+.stage[data-game=chicken],.stage[data-game=rps]{background-image:radial-gradient(420px 220px at 20% 0,rgba(95,224,138,.3),transparent),radial-gradient(420px 220px at 90% 100%,rgba(255,200,40,.25),transparent)}
+.stage[data-game=plinko],.stage[data-game=roulette]{background-image:radial-gradient(420px 220px at 50% 0,rgba(255,79,163,.3),transparent),radial-gradient(420px 220px at 90% 100%,rgba(47,123,255,.3),transparent)}
+/* slots */
+#reels{position:relative;padding:18px;gap:14px;border:3px solid #ffd23f!important;border-radius:20px!important;box-shadow:0 0 0 4px #7a1f5a,0 0 44px rgba(255,210,63,.45),inset 0 0 30px #000!important;justify-content:center}
+#reels::before{content:"";position:absolute;left:10px;right:10px;top:50%;height:3px;background:linear-gradient(90deg,transparent,#ff4d6d,transparent);box-shadow:0 0 12px #ff4d6d;pointer-events:none;z-index:2;opacity:.8}
+.reel{border:2px solid #fff;box-shadow:inset 0 10px 18px rgba(0,0,0,.35),inset 0 -10px 18px rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.5)!important;overflow:hidden;position:relative}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.28),transparent 28%,transparent 72%,rgba(0,0,0,.28));pointer-events:none}
+#reels.spinning .reel{filter:blur(2.2px) saturate(1.4);animation:gSpinBlur .16s linear infinite}
+#reels.spinning .reel:nth-child(2){animation-duration:.13s}#reels.spinning .reel:nth-child(3){animation-duration:.19s}
+.reel.land{animation:gLand .45s cubic-bezier(.2,.9,.3,1.3)}
+/* coin */
+.coinwrap{position:relative;margin-bottom:18px}
+.coinwrap::after{content:"";position:absolute;left:12%;right:12%;bottom:-22px;height:16px;border-radius:50%;background:radial-gradient(#000a,transparent 70%);animation:gShadow 3s ease-in-out infinite}
+.face{box-shadow:inset 0 0 0 6px rgba(255,255,255,.35),inset 0 0 0 10px rgba(168,107,0,.55),0 0 34px rgba(255,200,40,.55)!important;font-size:19px;letter-spacing:.08em}
+/* cards */
+.card{border-radius:10px!important;background:linear-gradient(160deg,#fff,#eef1fb)!important;border:1px solid #cfd6ee;box-shadow:0 10px 18px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.2)!important}
+.hand .who2{font-weight:800;text-shadow:0 2px 8px #000}
+/* inputs, dice, numbers */
+.dnum{background:linear-gradient(180deg,#fff,#ffd6ec 60%,#ff6fb5);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 18px rgba(255,100,180,.6))}
+.dnum.pop,#mult.pop{animation:jxPop .4s ease-out}
+.mult{font-weight:800;filter:drop-shadow(0 0 20px rgba(255,200,40,.5))}
+.crashbox canvas{background:radial-gradient(circle at 20% 90%,#3a1030,#0a0618 70%)!important;border:1px solid #ff4fa355;box-shadow:0 0 30px rgba(255,79,163,.25),inset 0 0 40px #000}
+.mt{border-radius:12px!important;background:linear-gradient(160deg,#3b2a5e,#241638)!important;box-shadow:0 5px 0 #150c24,0 8px 14px rgba(0,0,0,.5)}
+.mt:active:not(:disabled){transform:translateY(4px)!important;box-shadow:0 1px 0 #150c24}
+.mt.safe{background:linear-gradient(160deg,#2ee59d,#0f7a4a)!important;color:#fff!important}
+.mt.bomb{background:linear-gradient(160deg,#ff6b6b,#a01028)!important;color:#fff!important}
+/* main action buttons */
+.actions .btn.primary:not(:disabled){animation:gPulse 2.2s ease-in-out infinite;font-size:16px;padding:12px 26px}
+.msg.win{text-shadow:0 0 16px rgba(95,224,138,.8)} .msg.lose{text-shadow:0 0 16px rgba(255,107,107,.6)}
+/* coin rain */
+.gcoin{position:fixed;z-index:95;width:26px;height:26px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 28%,#fff7b0,#ffc928 50%,#d97a00);border:2px solid #ffe27a;box-shadow:0 0 12px rgba(255,201,40,.8);animation:gRain 1.1s ease-out forwards}
+@media(prefers-reduced-motion:reduce){.stage[data-game],.gcard .sp,.actions .btn.primary,.coinwrap::after{animation:none!important}#reels.spinning .reel{animation:none}}
+</style>
+<script>
+(function(){
+  /* lobby: tilt with the mouse + sparkles */
+  const grid=document.getElementById('ggrid');
+  function decorate(){
+    grid.querySelectorAll('.gcard:not([data-fx])').forEach(c=>{
+      c.dataset.fx=1;
+      for(let i=0;i<3;i++){const p=document.createElement('i');p.className='sp';p.style.cssText='left:'+(10+Math.random()*78)+'%;top:'+(8+Math.random()*50)+'%;animation-delay:'+(Math.random()*2.4).toFixed(2)+'s;width:'+(6+Math.random()*8)+'px;height:'+(6+Math.random()*8)+'px';c.append(p);}
+      c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--ty',((e.clientX-r.left)/r.width-.5)*14+'deg');c.style.setProperty('--tx',(.5-(e.clientY-r.top)/r.height)*14+'deg');});
+      c.addEventListener('mouseleave',()=>{c.style.setProperty('--tx','0deg');c.style.setProperty('--ty','0deg');});
+    });
+  }
+  if(grid){decorate();new MutationObserver(decorate).observe(grid,{childList:true});}
+  /* slots: blur while the spin button is locked, bounce when each reel changes */
+  const reels=document.getElementById('reels'), spin=document.getElementById('spin');
+  if(reels&&spin){
+    new MutationObserver(()=>reels.classList.toggle('spinning',spin.disabled)).observe(spin,{attributes:true,attributeFilter:['disabled']});
+    reels.querySelectorAll('.reel').forEach(r=>{let t;new MutationObserver(()=>{if(spin.disabled) return;r.classList.remove('land');void r.offsetWidth;r.classList.add('land');}).observe(r,{childList:true,characterData:true,subtree:true});});
+  }
+  /* coin shower from the wallet whenever the balance goes up */
+  const bal=document.getElementById('bal');
+  function rain(){
+    const r=(document.getElementById('walletBtn')||bal).getBoundingClientRect();
+    for(let i=0;i<14;i++){const c=document.createElement('i');c.className='gcoin';
+      c.style.left=(r.left+r.width/2-13)+'px';c.style.top=(r.bottom-6)+'px';
+      c.style.setProperty('--dx',((Math.random()-.5)*220)+'px');c.style.setProperty('--dy',(60+Math.random()*180)+'px');
+      c.style.animationDelay=(Math.random()*.3)+'s';document.body.append(c);setTimeout(()=>c.remove(),1600);}
+  }
+  if(bal&&!matchMedia('(prefers-reduced-motion:reduce)').matches) new MutationObserver(()=>{if(bal.classList.contains('up')) rain();}).observe(bal,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body></html>
