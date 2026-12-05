@@ -262,6 +262,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           <button class="tab" role="tab" data-g="hilo" aria-selected="false">Hi-Lo</button>
           <button class="tab" role="tab" data-g="rps" aria-selected="false">Rock Paper Scissors</button>
           <button class="tab" role="tab" data-g="plinko" aria-selected="false">Plinko</button>
+          <button class="tab" role="tab" data-g="chicken" aria-selected="false">Chicken Road</button>
         </div>
 
         <div class="betbar" id="betbar">
@@ -315,21 +316,17 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           </div>
         </div>
 
-        <div class="stage" data-game="roulette" hidden>
-          <div class="wheelwrap"><div class="pointer"></div><svg id="wheel" viewBox="0 0 300 300" aria-label="Roata ruletei"></svg></div>
-          <div class="rrow"><span class="lbl">Last number</span><div class="rball green" id="rBall">0</div></div>
-          <div class="rbets" id="rBets">
-            <button class="btn small on" data-b="red" type="button">Red 2×</button>
-            <button class="btn small" data-b="black" type="button">Black 2×</button>
-            <button class="btn small" data-b="even" type="button">Even 2×</button>
-            <button class="btn small" data-b="odd" type="button">Odd 2×</button>
-            <button class="btn small" data-b="low" type="button">1-18 2×</button>
-            <button class="btn small" data-b="high" type="button">19-36 2×</button>
-            <button class="btn small" data-b="num" type="button">Number 36×</button>
+        <div class="stage rl" data-game="roulette" hidden>
+          <div class="rl-top"><div class="rl-hist" id="rHist"></div><div class="rl-stat" id="rStat"></div></div>
+          <div class="rl-view"><div class="rl-ptr t"></div><div class="rl-ptr b"></div><div class="rl-track" id="rTrack"></div></div>
+          <div class="rl-bets" id="rBets">
+            <button class="rl-b red on" data-b="red" type="button"><span>Red</span><small>2x</small><em class="rl-st">0</em></button>
+            <button class="rl-b black" data-b="black" type="button"><span>Black</span><small>2x</small><em class="rl-st">0</em></button>
+            <button class="rl-b green" data-b="green" type="button"><span>Green</span><small>14x</small><em class="rl-st">0</em></button>
+            <button class="rl-b lucky" data-b="lucky" type="button"><span>Lucky ☘</span><small>7x</small><em class="rl-st">0</em></button>
           </div>
-          <label class="auto">Your number (0-36) <input type="text" id="rNum" inputmode="numeric" placeholder="17"></label>
-          <div class="msg" id="rMsg">Choose a bet. Zero (green) loses every bet except a number.</div>
-          <div class="actions"><button class="btn primary" id="rSpin" type="button">Spin roulette</button></div>
+          <div class="msg" id="rMsg">Tap one or more colours (each one gets the bet amount), then roll. ☘ tiles pay Lucky 7x.</div>
+          <div class="actions"><button class="btn primary" id="rSpin" type="button">Roll</button></div>
         </div>
 
         <div class="stage" data-game="dice" hidden>
@@ -355,6 +352,14 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           <label class="auto">Mines (1-24) <input type="text" id="mnN" value="3" inputmode="numeric"></label>
           <div class="msg" id="mnMsg">Reveal safe tiles to raise the multiplier. Cash out before you hit a mine. 5% house edge.</div>
           <div class="actions"><button class="btn primary" id="mnStart" type="button">Start round</button><button class="btn danger" id="mnCash" type="button" disabled>Cash out</button></div>
+        </div>
+
+        <div class="stage cr2" data-game="chicken" hidden>
+          <div class="chd" id="chDiff"><button class="on" data-d="easy" type="button">Easy</button><button data-d="medium" type="button">Medium</button><button data-d="hard" type="button">Hard</button><button data-d="hardcore" type="button">Hardcore</button></div>
+          <div class="chinfo" id="chInfo">85% survival per lane</div>
+          <div class="cr-view"><div class="cr-track" id="chTrack"></div></div>
+          <div class="msg" id="chMsg">Place a bet, then cross lane by lane. Cash out before a car gets you.</div>
+          <div class="actions"><button class="btn primary" id="chStart" type="button">Bet</button><button class="btn primary" id="chGo" type="button" disabled>Go ➜</button><button class="btn danger" id="chCash" type="button" disabled>Cash out</button></div>
         </div>
 
         <div class="stage" data-game="rps" hidden>
@@ -528,6 +533,58 @@ input[type=text],input[type=password],textarea{background:#050a1a;border-color:v
 .cdm{font-size:12px;min-height:16px;color:var(--soft);flex-basis:100%}
 </style>
 <div class="dnbg" aria-hidden="true"><span class="dn" style="left:-20px;top:120px;transform:rotate(-20deg) scale(1.1)"></span><span class="dn r" style="right:-26px;top:40%;transform:rotate(25deg) scale(1.3)"></span><span class="dn w" style="left:3%;bottom:-30px;transform:rotate(10deg)"></span><span class="dn r" style="left:46%;top:-40px;transform:rotate(60deg) scale(.8)"></span><span class="dn" style="right:8%;bottom:-20px;transform:rotate(-35deg) scale(.9)"></span></div>
+<style>
+/* roulette strip */
+.rl{gap:14px;align-items:stretch}
+.rl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rl-stat{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.rl-stat b{color:var(--fg)}
+.rl-hist{display:flex;gap:6px;flex-wrap:wrap;min-height:30px}
+.rl-chip{position:relative;min-width:34px;height:30px;padding:0 6px;border-radius:7px;display:grid;place-items:center;font:700 13px var(--mono);color:#fff}
+.rl-chip.red{background:#c81e2d}.rl-chip.black{background:#1b2342;border:1px solid var(--line2)}.rl-chip.green{background:#1c8a4a}
+.rl-chip.lk::after{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 1px #fff}
+.rl-view{position:relative;height:132px;overflow:hidden;border-radius:12px;background:#050a1a;border:1px solid var(--line)}
+.rl-view::before,.rl-view::after{content:"";position:absolute;top:0;bottom:0;width:18%;z-index:2;pointer-events:none}
+.rl-view::before{left:0;background:linear-gradient(90deg,#050a1a,transparent)}
+.rl-view::after{right:0;background:linear-gradient(270deg,#050a1a,transparent)}
+.rl-ptr{position:absolute;left:50%;z-index:3;width:0;height:0;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent}
+.rl-ptr.t{top:0;border-top:11px solid #ffb020}.rl-ptr.b{bottom:0;border-bottom:11px solid #ffb020}
+.rl-track{position:absolute;left:50%;top:16px;display:flex;gap:8px;will-change:transform}
+.rl-t{flex:none;width:92px;height:100px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;border:1px solid rgba(255,255,255,.12)}
+.rl-t.red{background:#a8283a}.rl-t.black{background:#1b2342}.rl-t.green{background:#1c8a4a}
+.rl-t b{font:700 30px/1 var(--mono)}.rl-t small{font:600 11px var(--body);opacity:.7;margin-top:2px}.rl-t i{font-style:normal;font-size:16px;height:18px;line-height:18px}
+.rl-bets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.rl-bets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rl-b{border:2px solid transparent;border-radius:10px;padding:10px 6px;color:#fff;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.62;transition:opacity .15s,transform .08s,border-color .15s}
+.rl-b.red{background:#c81e2d}.rl-b.black{background:#2b3556}.rl-b.green{background:#1c8a4a}.rl-b.lucky{background:var(--blue)}
+.rl-b small{opacity:.85;font-weight:600}.rl-b em{font:600 12px var(--mono);font-style:normal;margin-top:4px;background:rgba(0,0,0,.28);border-radius:6px;padding:2px 8px;min-width:48px}
+.rl-b.on{opacity:1;border-color:#fff}.rl-b:active{transform:translateY(1px)}
+/* chicken road */
+.cr2{gap:12px;align-items:stretch}
+.chd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#050a1a;border:1px solid var(--line2);border-radius:10px;padding:4px}
+.chd button{background:none;border:0;border-radius:7px;padding:9px 4px;font-weight:700;color:var(--muted);cursor:pointer}
+.chd button.on{background:var(--blue);color:#fff}
+.chd.lock{pointer-events:none;opacity:.6}
+.chinfo{font-size:12px;color:var(--muted);text-align:center}
+.cr-view{position:relative;height:250px;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#0a1330}
+.cr-track{position:absolute;left:0;top:0;display:flex;height:250px;transition:transform .34s ease-out}
+.cr-l{position:relative;flex:none;width:96px;height:250px;background:linear-gradient(#0c1634,#0a1230);border-right:2px dashed rgba(180,200,255,.16);overflow:hidden}
+.cr-l.st{background:linear-gradient(90deg,#1a2a58,#1f3270);border-right:3px solid #dbe6ff}
+.cr-l.st::before{content:"";position:absolute;left:14px;top:20px;width:6px;height:200px;background:#2a3a73;border-radius:3px}
+.cr-car{position:absolute;left:26px;top:-90px;width:44px;height:74px;border-radius:9px;background:var(--cc,#c81e2d);animation:crDrive var(--d,3s) linear infinite;animation-delay:var(--dl,0s);box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.cr-car::before{content:"";position:absolute;left:6px;right:6px;top:16px;height:34px;border-radius:5px;background:#c4d4ff;opacity:.9}
+.cr-car::after{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:5px;border-radius:2px;background:#fff7c2;box-shadow:0 0 6px #fff7c2}
+.cr-car.kill{animation:crKill .9s ease-in forwards;--cc:#ffb020}
+@keyframes crDrive{from{transform:translateY(0)}to{transform:translateY(420px)}}
+@keyframes crKill{0%{transform:translateY(0)}40%{transform:translateY(190px)}100%{transform:translateY(430px)}}
+.cr-mh{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:66px;height:42px;border-radius:50%;background:#1b2342;border:3px solid #34406d;display:grid;place-items:center;font:700 13px var(--mono);color:#cfdcff}
+.cr-mh.ok{background:#123d22;border-color:var(--good);color:#bff5d1}
+.cr-ck{position:absolute;top:122px;width:48px;height:52px;transition:left .3s ease-out;z-index:3}
+.cr-ck svg{display:block;width:48px;height:52px;transform-origin:50% 100%}
+.cr-ck.hop svg{animation:crHop .34s ease-out}
+.cr-ck.dead svg{transform:scaleY(.22) scaleX(1.15);opacity:.75;filter:grayscale(1)}
+@keyframes crHop{0%{transform:translateY(0)}45%{transform:translateY(-28px) rotate(-8deg)}100%{transform:translateY(0)}}
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -795,55 +852,67 @@ $('#bjDouble').addEventListener('click',()=>{
   bj.p.push(draw()); if(val(bj.p)>21) bjFinish('bust'); else bjStand();
 });
 
-/* ---------- ROULETTE ---------- */
-const WHEEL=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-const rCol=n=>n===0?'green':REDS.has(n)?'red':'black';
-(function buildWheel(){
-  const NS='http://www.w3.org/2000/svg', svg=$('#wheel'), n=37, seg=360/n, R=146, r0=100, C=150;
-  const pt=(r,d)=>[(C+r*Math.sin(d*Math.PI/180)).toFixed(2),(C-r*Math.cos(d*Math.PI/180)).toFixed(2)];
-  const fills={red:'#c81e2d',black:'#0a0a0a',green:'#1c8a4a'};
-  const ring=document.createElementNS(NS,'circle'); ring.setAttribute('cx',C);ring.setAttribute('cy',C);ring.setAttribute('r',R+3);ring.setAttribute('fill','#e8e8e8'); svg.append(ring);
-  WHEEL.forEach((num,i)=>{
-    const a0=(i-.5)*seg,a1=(i+.5)*seg, p=document.createElementNS(NS,'path');
-    const A=pt(r0,a0),B=pt(R,a0),Cc=pt(R,a1),D=pt(r0,a1);
-    p.setAttribute('d','M'+A+' L'+B+' A'+R+' '+R+' 0 0 1 '+Cc+' L'+D+' A'+r0+' '+r0+' 0 0 0 '+A+' Z');
-    p.setAttribute('fill',fills[rCol(num)]); p.setAttribute('stroke','#e8e8e8'); p.setAttribute('stroke-width','.7'); svg.append(p);
-    const tp=pt((R+r0)/2+3,i*seg), t=document.createElementNS(NS,'text');
-    t.setAttribute('x',tp[0]);t.setAttribute('y',tp[1]);t.setAttribute('transform','rotate('+(i*seg)+' '+tp[0]+' '+tp[1]+')');
-    t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');t.setAttribute('font-size','10.5');t.setAttribute('font-weight','700');t.setAttribute('fill','#fff');t.setAttribute('font-family','JetBrains Mono, monospace');
-    t.textContent=num; svg.append(t);
-  });
-  const hub=document.createElementNS(NS,'circle'); hub.setAttribute('cx',C);hub.setAttribute('cy',C);hub.setAttribute('r',r0-8);hub.setAttribute('fill','#0d0d0d');hub.setAttribute('stroke','#e8e8e8');hub.setAttribute('stroke-width','2'); svg.append(hub);
-  const hub2=document.createElementNS(NS,'circle'); hub2.setAttribute('cx',C);hub2.setAttribute('cy',C);hub2.setAttribute('r',16);hub2.setAttribute('fill','#e8e8e8'); svg.append(hub2);
-  [0,90,180,270].forEach(d=>{const l=document.createElementNS(NS,'line');const a=pt(18,d),b=pt(r0-12,d);l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1]);l.setAttribute('stroke','#e8e8e8');l.setAttribute('stroke-width','3');svg.append(l);});
-})();
-let rBet='red', wrot=0; const rMsg=$('#rMsg'), rBall=$('#rBall'), wheelEl=$('#wheel');
+/* ---------- ROULETTE (rolling strip, 0-14) ---------- */
+const RL_COL=n=>n===0?'green':(n%2?'red':'black');
+const RL_LUCKY=new Set([4,14]);
+const RL_STEP=100, RL_HALF=46, RL_C=6;
+const rTrack=$('#rTrack'), rMsg=$('#rMsg'), rSel=new Set(['red']);
+const rX=(i,o)=>'translateX('+(-(i*RL_STEP+RL_HALF)+(o||0))+'px)';
+let rPrev=0, rLast=[];
+try{rLast=JSON.parse(localStorage.getItem('maf-roulette-last')||'[]').filter(n=>n>=0&&n<=14).slice(0,100);}catch(e){}
+function rTileEl(n){
+  const d=document.createElement('div'); d.className='rl-t '+RL_COL(n);
+  const ic=document.createElement('i'); ic.textContent=n===0?'♛':RL_LUCKY.has(n)?'☘':'';
+  const bb=document.createElement('b'); bb.textContent=n;
+  const m=document.createElement('small'); m.textContent=(n===0?14:2)+'x';
+  d.append(ic,bb,m); return d;
+}
+function rBuild(first,res){
+  const T=RL_C+38, f=document.createDocumentFragment();
+  for(let i=0;i<T+8;i++) f.append(rTileEl(i===RL_C?first:i===T?res:pick(15)));
+  rTrack.replaceChildren(f); return T;
+}
+function rIdle(n){rBuild(n,pick(15)); rTrack.style.transition='none'; rTrack.style.transform=rX(RL_C,0);}
+function rHistRender(){
+  const h=$('#rHist'); h.replaceChildren();
+  rLast.slice(0,12).forEach(n=>{const c=document.createElement('div'); c.className='rl-chip '+RL_COL(n)+(RL_LUCKY.has(n)?' lk':''); c.textContent=n; h.append(c);});
+  const cnt={red:0,black:0,green:0,lucky:0}; rLast.forEach(n=>{cnt[RL_COL(n)]++; if(RL_LUCKY.has(n)) cnt.lucky++;});
+  $('#rStat').innerHTML='<span>'+rLast.length+' rolls</span><span>red <b>'+cnt.red+'</b></span><span>black <b>'+cnt.black+'</b></span><span>green <b>'+cnt.green+'</b></span><span>lucky <b>'+cnt.lucky+'</b></span>';
+}
+function rRefresh(){
+  const per=readBet();
+  $$('#rBets .rl-b').forEach(b=>{b.classList.toggle('on',rSel.has(b.dataset.b)); b.querySelector('.rl-st').textContent=rSel.has(b.dataset.b)&&!isNaN(per)?fmt(per):'0';});
+}
 $('#rBets').addEventListener('click',e=>{const b=e.target.closest('[data-b]'); if(!b||busy) return;
-  rBet=b.dataset.b; $$('#rBets .btn').forEach(x=>x.classList.toggle('on',x===b));});
+  const k=b.dataset.b; if(rSel.has(k)) rSel.delete(k); else rSel.add(k); rRefresh();});
+betInput.addEventListener('input',rRefresh);
+$('#betbar').addEventListener('click',()=>setTimeout(rRefresh,0));
 $('#rSpin').addEventListener('click',()=>{
   if(busy) return;
-  let num=null;
-  if(rBet==='num'){num=parseInt($('#rNum').value,10); if(!(num>=0&&num<=36)){rMsg.className='msg lose';rMsg.textContent='Enter a number between 0 and 36.';return;}}
-  const bet=takeBet(rMsg); if(!bet) return;
-  setBusy(true); $('#rSpin').disabled=true; rMsg.className='msg'; rMsg.textContent='Spinning…';
-  const res=pick(37), idx=WHEEL.indexOf(res), seg=360/37;
-  wrot=Math.ceil(wrot/360)*360+1800+(360-idx*seg);
-  wheelEl.style.transform='rotate('+wrot+'deg)';
+  const per=readBet(), n=rSel.size, p=me();
+  if(!n){rMsg.className='msg lose';rMsg.textContent='Pick at least one bet.';return;}
+  if(isNaN(per)||per<1){rMsg.className='msg lose';rMsg.textContent='Enter a valid bet, e.g. 50K or 2.5M.';return;}
+  const total=per*n;
+  if(total>p.balance){rMsg.className='msg lose';rMsg.textContent='Not enough coins for '+n+' × '+fmt(per)+'.';return;}
+  p.wagerLeft=Math.max(0,(p.wagerLeft||0)-total); const st=p.st=p.st||{w:0,g:0,big:0,bigG:'',by:{}}; st.w+=total; p.balance-=total; persist(); renderWallet(-1);
+  setBusy(true); $('#rSpin').disabled=true; rMsg.className='msg'; rMsg.textContent='Rolling…';
+  const res=pick(15), T=rBuild(rPrev,res), off=Math.floor((rnd()-.5)*60);
+  rTrack.style.transition='none'; rTrack.style.transform=rX(RL_C,0); void rTrack.offsetWidth;
+  rTrack.style.transition='transform 5s cubic-bezier(.12,.6,.1,1)'; rTrack.style.transform=rX(T,off);
   setTimeout(()=>{
-    rBall.textContent=res; rBall.className='rball '+rCol(res);
-    let win=false, mult=2;
-    if(rBet==='red') win=rCol(res)==='red';
-    else if(rBet==='black') win=rCol(res)==='black';
-    else if(rBet==='even') win=res>0&&res%2===0;
-    else if(rBet==='odd') win=res%2===1;
-    else if(rBet==='low') win=res>=1&&res<=18;
-    else if(rBet==='high') win=res>=19;
-    else {win=res===num; mult=36;}
-    payout(win?bet*mult:0,bet,'Roulette',rMsg,win?'Result '+res+'. You won +'+fmt(bet*mult-bet):'Result '+res+'. You lost −'+fmt(bet));
-    setBusy(false); $('#rSpin').disabled=false;
-  },4350);
+    const col=RL_COL(res), lucky=RL_LUCKY.has(res); let back=0;
+    if(rSel.has('red')&&col==='red') back+=per*2;
+    if(rSel.has('black')&&col==='black') back+=per*2;
+    if(rSel.has('green')&&col==='green') back+=per*14;
+    if(rSel.has('lucky')&&lucky) back+=per*7;
+    rPrev=res; rLast.unshift(res); rLast.length=Math.min(rLast.length,100);
+    try{localStorage.setItem('maf-roulette-last',JSON.stringify(rLast));}catch(e){}
+    rHistRender();
+    payout(back,total,'Roulette',rMsg,back>total?'Rolled '+res+' ('+col+(lucky?', lucky':'')+'). You won +'+fmt(back-total):back===total?'Rolled '+res+' ('+col+'). Bet returned.':'Rolled '+res+' ('+col+(lucky?', lucky':'')+'). You lost −'+fmt(total-back));
+    rIdle(res); setBusy(false); $('#rSpin').disabled=false;
+  },5150);
 });
+rIdle(0); rHistRender(); rRefresh();
 
 /* ---------- DICE ---------- */
 const dMsg=$('#dMsg'), dRoll=$('#dRoll'), dMark=$('#dMark');
@@ -1127,13 +1196,14 @@ const GAMES=[
  {g:'coin',n:'Coinflip',s:'1.90× payout',i:'🪙',c:'instant',bg:'#0b2a7a,#2f7bff'},
  {g:'crash',n:'Crash',s:'Cash out in time',i:'🚀',c:'mult',bg:'#e11d2e,#1a0a10'},
  {g:'bj',n:'Blackjack',s:'Pays 3:2',i:'🂡',c:'cards',bg:'#0a1b52,#2f7bff'},
- {g:'roulette',n:'Roulette',s:'Up to 36×',i:'🎡',c:'instant',bg:'#9d0f1c,#050a1a'},
+ {g:'roulette',n:'Roulette',s:'Up to 14×',i:'🎡',c:'instant',bg:'#9d0f1c,#050a1a'},
  {g:'dice',n:'Dice',s:'Pick your odds',i:'🎲',c:'instant',bg:'#2f7bff,#0b1630'},
  {g:'limbo',n:'Limbo',s:'Up to 1000×',i:'🌠',c:'mult instant',bg:'#1d4ed8,#050a1a'},
  {g:'mines',n:'Mines',s:'Avoid the bombs',i:'💣',c:'mult',bg:'#1b2c5a,#e11d2e'},
  {g:'hilo',n:'Hi-Lo',s:'Higher or lower',i:'🃏',c:'cards mult',bg:'#e11d2e,#1d4ed8'},
  {g:'rps',n:'Rock Paper Scissors',s:'1.85× payout',i:'✊',c:'instant',bg:'#14532d,#050a1a'},
- {g:'plinko',n:'Plinko',s:'Up to 5.6×',i:'🔻',c:'mult instant',bg:'#9d174d,#1a0a10'}];
+ {g:'plinko',n:'Plinko',s:'Up to 5.6×',i:'🔻',c:'mult instant',bg:'#9d174d,#1a0a10'},
+ {g:'chicken',n:'Chicken Road',s:'Cross the road',i:'🐔',c:'mult',bg:'#e11d2e,#0b1630'}];
 const lobCat={v:'all',q:''}, tbl=$('.table');
 GAMES.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='gcard';b.dataset.g=x.g;b.dataset.c=x.c;b.dataset.n=x.n.toLowerCase();
   b.style.setProperty('--g','linear-gradient(160deg,'+x.bg+')');
@@ -1144,6 +1214,60 @@ function lobFilter(){$$('#ggrid .gcard').forEach(c=>{c.hidden=!((lobCat.v==='all
 $('#lobFil').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b) return;$$('#lobFil button').forEach(x=>x.classList.toggle('on',x===b));lobCat.v=b.dataset.c;lobFilter();});
 $('#lobSearch').addEventListener('input',e=>{lobCat.q=e.target.value.trim().toLowerCase();lobFilter();});
 $('#backLobby').addEventListener('click',()=>{if(busy) return;tbl.classList.add('inlobby');});
+
+/* ---------- CHICKEN ROAD (8% house edge) ---------- */
+const CHD={easy:{s:.85,n:24},medium:{s:.75,n:20},hard:{s:.65,n:15},hardcore:{s:.40,n:7}};
+const chMult=(k,d)=>Math.floor(0.92/Math.pow(CHD[d].s,k)*100)/100;
+const CH_LW=96, CH_SVG='<svg viewBox="0 0 48 52"><ellipse cx="24" cy="50" rx="16" ry="2.5" fill="rgba(0,0,0,.35)"/><rect x="18" y="42" width="3" height="7" fill="#f59e0b"/><rect x="28" y="42" width="3" height="7" fill="#f59e0b"/><rect x="6" y="18" width="32" height="25" rx="4" fill="#f4f1ea"/><rect x="26" y="6" width="16" height="16" rx="3" fill="#fff"/><rect x="30" y="2" width="8" height="6" fill="#e11d2e"/><rect x="42" y="12" width="6" height="5" fill="#f59e0b"/><rect x="36" y="10" width="3" height="3" fill="#111"/><rect x="11" y="24" width="15" height="11" rx="2" fill="#e3dccb"/></svg>', CH_COL=['#c81e2d','#d9a21b','#e3e8f5','#2b5fd6','#8a4a1c','#1c8a4a'];
+const ch={on:false,lock:false,bet:0,k:0,d:'easy'}, chTrack=$('#chTrack'), chMsg=$('#chMsg'); let chCk=null, chLanes=[];
+function chBuild(){
+  const c=CHD[ch.d]; chTrack.style.transition='none'; chTrack.style.transform='translateX(0)'; chTrack.replaceChildren(); chLanes=[];
+  const st=document.createElement('div'); st.className='cr-l st'; chTrack.append(st);
+  for(let i=1;i<=c.n;i++){
+    const el=document.createElement('div'); el.className='cr-l';
+    const car=document.createElement('div'); car.className='cr-car';
+    car.style.setProperty('--d',(2.2+rnd()*2.2).toFixed(2)+'s'); car.style.setProperty('--dl','-'+(rnd()*4).toFixed(2)+'s'); car.style.setProperty('--cc',CH_COL[pick(CH_COL.length)]);
+    const mh=document.createElement('div'); mh.className='cr-mh'; mh.textContent=chMult(i,ch.d).toFixed(2)+'x';
+    el.append(car,mh); chTrack.append(el); chLanes.push({el,car,mh});
+  }
+  chCk=document.createElement('div'); chCk.className='cr-ck'; chCk.style.left='24px'; chCk.innerHTML=CH_SVG; chTrack.append(chCk);
+  void chTrack.offsetWidth; chTrack.style.transition='';
+  $('#chInfo').textContent=Math.round(CHD[ch.d].s*100)+'% survival per lane · '+c.n+' lanes · max '+chMult(c.n,ch.d).toFixed(2)+'x';
+}
+function chEnd(){ch.on=false;ch.lock=false;setBusy(false);$('#chStart').disabled=false;$('#chGo').disabled=true;$('#chCash').disabled=true;$('#chCash').textContent='Cash out';$('#chDiff').classList.remove('lock');}
+$('#chDiff').addEventListener('click',e=>{const b=e.target.closest('[data-d]'); if(!b||busy||ch.on) return;
+  ch.d=b.dataset.d; $$('#chDiff button').forEach(x=>x.classList.toggle('on',x===b)); chBuild();});
+$('#chStart').addEventListener('click',()=>{
+  if(busy) return; const bet=takeBet(chMsg); if(bet===null) return;
+  Object.assign(ch,{on:true,lock:false,bet,k:0}); chBuild(); setBusy(true);
+  $('#chDiff').classList.add('lock'); $('#chStart').disabled=true; $('#chGo').disabled=false; $('#chCash').disabled=true;
+  chMsg.className='msg'; chMsg.textContent='Next lane: '+chMult(1,ch.d).toFixed(2)+'x';
+});
+function chCashOut(){
+  if(!ch.on||!ch.k) return; const m=chMult(ch.k,ch.d), win=Math.floor(ch.bet*m);
+  payout(win,ch.bet,'Chicken Road',chMsg,'Cashed out at '+m.toFixed(2)+'x. '+(win>ch.bet?'You won +'+fmt(win-ch.bet):'You lost −'+fmt(ch.bet-win)));
+  chEnd();
+}
+$('#chCash').addEventListener('click',chCashOut);
+$('#chGo').addEventListener('click',()=>{
+  if(!ch.on||ch.lock) return; ch.lock=true; $('#chGo').disabled=true; $('#chCash').disabled=true;
+  const k=ch.k+1, c=CHD[ch.d], ok=rnd()<c.s, lane=chLanes[k-1];
+  chCk.classList.remove('hop'); void chCk.offsetWidth; chCk.classList.add('hop');
+  chCk.style.left=(k*CH_LW+24)+'px'; chTrack.style.transform='translateX('+(-k*CH_LW)+'px)';
+  setTimeout(()=>{
+    chCk.classList.remove('hop'); lane.car.style.display='none';
+    if(ok){
+      ch.k=k; lane.mh.classList.add('ok'); const m=chMult(k,ch.d);
+      if(k===c.n){chCashOut(); return;}
+      ch.lock=false; $('#chGo').disabled=false; $('#chCash').disabled=false; $('#chCash').textContent='Cash out '+fmt(Math.floor(ch.bet*m));
+      chMsg.className='msg'; chMsg.textContent=m.toFixed(2)+'x · next '+chMult(k+1,ch.d).toFixed(2)+'x';
+    }else{
+      const hit=document.createElement('div'); hit.className='cr-car kill'; lane.el.append(hit);
+      setTimeout(()=>{chCk.classList.add('dead'); payout(0,ch.bet,'Chicken Road',chMsg,'Splat! A car got you on lane '+k+'. You lost −'+fmt(ch.bet)); chEnd();},380);
+    }
+  },340);
+});
+chBuild();
 
 /* ---------- ROCK PAPER SCISSORS ---------- */
 let rpsP=0; const rpsMsg=$('#rpsMsg'), RPSI=['✊','✋','✌️'], RPSN=['Rock','Paper','Scissors'];
