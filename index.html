@@ -1979,4 +1979,79 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:5
   if(fl&&cw) fl.addEventListener('click',()=>{if(fl.disabled){cw.classList.remove('jump');void cw.offsetWidth;cw.classList.add('jump');setTimeout(()=>cw.classList.remove('jump'),1550);}});
 })();
 </script>
+<style>
+/* ===== start screen polish ===== */
+@keyframes hxGrad{0%{background-position:0 50%}100%{background-position:200% 50%}}
+@keyframes hxBlob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,-40px) scale(1.15)}}
+@keyframes hxMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes hxPulse{0%,100%{box-shadow:0 0 0 2px #fff inset,0 0 0 0 rgba(239,35,60,.55)}50%{box-shadow:0 0 0 2px #fff inset,0 0 22px 4px rgba(239,35,60,.55)}}
+@keyframes hxSpin{to{transform:rotate(360deg)}}
+@keyframes hxRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(90px);opacity:.38;animation:hxBlob 14s ease-in-out infinite}
+.aurora i:nth-child(1){left:-120px;top:-80px;background:#ef233c}
+.aurora i:nth-child(2){right:-140px;top:20%;background:#2f7bff;animation-delay:-5s}
+.aurora i:nth-child(3){left:30%;bottom:-220px;background:#b388ff;animation-delay:-9s;opacity:.28}
+.top{position:relative}
+.mark{animation:hxPulse 2.6s ease-in-out infinite}
+.brand .dn.mini{animation:hxSpin 14s linear infinite}
+.bname{background:linear-gradient(90deg,#fff,#ffb3c7,#9cc2ff,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hxGrad 7s linear infinite}
+.bname small{-webkit-text-fill-color:#7fb0ff}
+.acct{backdrop-filter:blur(10px);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+.bal{text-shadow:0 0 22px rgba(255,255,255,.25)}
+.login{position:relative;max-width:700px;margin:3vh auto 0;padding:38px 34px 30px;text-align:center;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,90,150,.25);animation:hxRise .7s ease-out}
+.login::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(120deg,#ef233c,#2f7bff,#b388ff,#ef233c);background-size:300% 100%;animation:hxGrad 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.8}
+.login h1{font-size:clamp(34px,6vw,52px);background:linear-gradient(90deg,#fff,#ffc2d4);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+.login p{max-width:520px;margin:0 auto 22px;color:var(--soft)}
+.hbadge{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;padding:6px 14px;border-radius:999px;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#ffe9a8;background:rgba(255,210,63,.12);border:1px solid rgba(255,210,63,.45);box-shadow:0 0 24px rgba(255,210,63,.18)}
+.login .row{justify-content:center}
+.login input[type=text],.login input[type=password]{padding:14px 16px;border-radius:12px;font-size:15px;transition:box-shadow .2s,border-color .2s,transform .2s}
+.login input:focus{box-shadow:0 0 0 3px rgba(255,90,150,.35);transform:translateY(-1px)}
+.login .btn{padding:14px 22px;border-radius:12px;font-size:15px}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 6px}
+.hstats div{padding:12px 8px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+.hstats b{display:block;font:700 26px var(--display);letter-spacing:.04em}
+.hstats span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.marq{margin:22px -34px 4px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marq div{display:flex;gap:12px;width:max-content;animation:hxMarq 26s linear infinite}
+.marq span{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-weight:700;font-size:14px;white-space:nowrap}
+.marq em{font-style:normal;font-size:22px}
+.fine{text-align:center}
+@media(max-width:560px){.login{padding:28px 18px}.marq{margin:18px -18px 4px}}
+</style>
+<script>
+(function(){
+  const au=document.createElement('div'); au.className='aurora'; au.innerHTML='<i></i><i></i><i></i>'; document.body.prepend(au);
+  const lg=document.getElementById('login'); if(!lg) return;
+  const h1=lg.querySelector('h1'), b=document.createElement('div'); b.className='hbadge'; b.textContent='🎁 1,000,000 free coins on sign-up'; lg.prepend(b);
+  const games=[['🎰','Slots'],['🪙','Coinflip'],['🚀','Crash'],['🂡','Blackjack'],['🎡','Roulette'],['🎲','Dice'],['🌠','Limbo'],['💣','Mines'],['🃏','Hi-Lo'],['✊','Rock Paper Scissors'],['🔻','Plinko'],['🐔','Chicken Road']];
+  const row=games.map(g=>'<span><em>'+g[0]+'</em>'+g[1]+'</span>').join('');
+  const m=document.createElement('div'); m.className='marq'; m.innerHTML='<div>'+row+row+'</div>';
+  const st=document.createElement('div'); st.className='hstats'; st.innerHTML='<div><b>12</b><span>Games</span></div><div><b>1M</b><span>Start coins</span></div><div><b>Live</b><span>Leaderboard</span></div>';
+  const form=document.getElementById('loginForm'); form.after(document.getElementById('loginErr'));
+  document.getElementById('loginErr').after(st,m);
+})();
+</script>
+<style>
+.dcbtn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:12px;font:700 15px var(--body);color:#fff!important;text-decoration:none;background:linear-gradient(#6d78ff,#4752e0);border:1px solid #9aa3ff;box-shadow:0 8px 24px rgba(88,101,242,.45);transition:transform .15s,box-shadow .15s}
+.dcbtn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(88,101,242,.65)}
+.dcbtn svg{width:22px;height:22px;fill:#fff}
+.dcbtn b{background:#ffd23f;color:#2a1a00;border-radius:999px;padding:2px 9px;font-size:12px}
+.dcban{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding:14px 18px;border-radius:16px;background:linear-gradient(110deg,rgba(88,101,242,.28),rgba(88,101,242,.08));border:1px solid rgba(154,163,255,.5);animation:hxRise .6s ease-out}
+.dcban p{margin:0;flex:1 1 260px;font-size:14px;color:var(--soft)}.dcban p b{color:#fff}
+.dcbox{margin-top:14px}
+</style>
+<script>
+(function(){
+  const URL='https://discord.gg/ygsksr7Q';
+  const ICON='<svg viewBox="0 0 24 24"><path d="M20.3 4.4A19 19 0 0 0 15.6 3l-.2.5a17 17 0 0 0-6.8 0L8.4 3a19 19 0 0 0-4.7 1.4C.7 8.9-.1 13.3.3 17.6A19 19 0 0 0 6 20.5l.9-1.5-1.5-.7.4-.3a13.6 13.6 0 0 0 11.4 0l.4.3-1.5.7.9 1.5a19 19 0 0 0 5.7-2.9c.5-5-.8-9.3-3.4-13.2zM8.7 15.1c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2z"/></svg>';
+  const mk=()=>{const a=document.createElement('a');a.className='dcbtn';a.href=URL;a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=ICON+'Join our Discord <b>+1M coins</b>';return a;};
+  const lg=document.getElementById('login');
+  if(lg){const w=document.createElement('div');w.className='dcbox';w.append(mk());const st=lg.querySelector('.hstats');(st||lg).before(w);
+    const n=document.createElement('div');n.className='fine';n.textContent='Join the server, grab the bonus code from the announcements, and redeem it with “Promo code” after you log in.';w.after(n);}
+  const g=document.getElementById('game');
+  if(g){const d=document.createElement('div');d.className='dcban';d.innerHTML='<p><b>Join our Discord, get +1M free coins.</b> Find the bonus code in the server and redeem it in the “Promo code” box at the top. One use per player.</p>';d.append(mk());g.prepend(d);}
+  const f=document.querySelector('.fine');
+})();
+</script>
 </body></html>
