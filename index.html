@@ -272,6 +272,10 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           <button class="tab" role="tab" data-g="rps" aria-selected="false">Rock Paper Scissors</button>
           <button class="tab" role="tab" data-g="plinko" aria-selected="false">Plinko</button>
           <button class="tab" role="tab" data-g="chicken" aria-selected="false">Chicken Road</button>
+          <button class="tab" role="tab" data-g="wheel" aria-selected="false">Wheel of Fortune</button>
+          <button class="tab" role="tab" data-g="keno" aria-selected="false">Keno</button>
+          <button class="tab" role="tab" data-g="baccarat" aria-selected="false">Baccarat</button>
+          <button class="tab" role="tab" data-g="poker" aria-selected="false">Video Poker</button>
         </div>
 
         <div class="betbar" id="betbar">
@@ -327,6 +331,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
 
         <div class="stage rl" data-game="roulette" hidden>
           <div class="rl-top"><div class="rl-hist" id="rHist"></div><div class="rl-stat" id="rStat"></div></div>
+          <div class="rw-wrap"><canvas id="rwCv" width="300" height="300" aria-label="Roulette wheel"></canvas></div>
           <div class="rl-view"><div class="rl-ptr t"></div><div class="rl-ptr b"></div><div class="rl-track" id="rTrack"></div></div>
           <div class="rl-bets" id="rBets">
             <button class="rl-b red on" data-b="red" type="button"><span>Red</span><small>2x</small><em class="rl-st">0</em></button>
@@ -387,6 +392,35 @@ textarea{width:100%;background:#000;border:1px solid var(--line2);border-radius:
           <div class="sides" id="plSlots" style="flex-wrap:wrap"></div>
           <div class="msg" id="plMsg">The ball drops through 8 rows and lands in a slot. Edge slots pay the most.</div>
           <div class="actions"><button class="btn primary" id="plGo" type="button">Drop ball</button></div>
+        </div>
+
+        <div class="stage" data-game="wheel" hidden>
+          <div class="wf-wrap"><div class="wf-ptr"></div><canvas id="wfCv" width="320" height="320" aria-label="Wheel of Fortune"></canvas></div>
+          <div class="msg" id="wfMsg">Spin the wheel. Every segment pays exactly what it shows.</div>
+          <div class="actions"><button class="btn primary" id="wfGo" type="button">Spin wheel</button></div>
+        </div>
+
+        <div class="stage" data-game="keno" hidden>
+          <div class="kcount" id="kCount">0 / 5 picked</div>
+          <div class="kgrid" id="kGrid"></div>
+          <div class="kpay" id="kPay"></div>
+          <div class="msg" id="kMsg">Pick 5 numbers. 10 of 40 are drawn. 2 hits or more pay.</div>
+          <div class="actions"><button class="btn" id="kQuick" type="button">Quick pick</button><button class="btn" id="kClear" type="button">Clear</button><button class="btn primary" id="kGo" type="button">Draw numbers</button></div>
+        </div>
+
+        <div class="stage" data-game="baccarat" hidden>
+          <div class="hand"><div class="who2">Player <span class="total" id="bcPT"></span></div><div class="cards" id="bcP"></div></div>
+          <div class="hand"><div class="who2">Banker <span class="total" id="bcBT"></span></div><div class="cards" id="bcB"></div></div>
+          <div class="sides" id="bcSides"><button class="btn on" data-s="0" type="button">Player 2×</button><button class="btn" data-s="1" type="button">Banker 1.95×</button><button class="btn" data-s="2" type="button">Tie 9×</button></div>
+          <div class="msg" id="bcMsg">Closest to 9 wins. A tie returns Player and Banker bets.</div>
+          <div class="actions"><button class="btn primary" id="bcDeal" type="button">Deal</button></div>
+        </div>
+
+        <div class="stage" data-game="poker" hidden>
+          <div class="vpcards" id="vpCards"></div>
+          <div class="msg" id="vpMsg">Deal five cards, hold the ones you like, draw once. Jacks or better pays.</div>
+          <div class="actions"><button class="btn primary" id="vpGo" type="button">Deal</button></div>
+          <div class="kpay vp" id="vpPay"></div>
         </div>
 
         <div class="stage" data-game="hilo" hidden>
@@ -905,7 +939,7 @@ $('#rSpin').addEventListener('click',()=>{
   if(total>p.balance){rMsg.className='msg lose';rMsg.textContent='Not enough coins for '+n+' × '+fmt(per)+'.';return;}
   p.wagerLeft=Math.max(0,(p.wagerLeft||0)-total); const st=p.st=p.st||{w:0,g:0,big:0,bigG:'',by:{}}; st.w+=total; p.balance-=total; persist(); renderWallet(-1);
   setBusy(true); $('#rSpin').disabled=true; rMsg.className='msg'; rMsg.textContent='Rolling…';
-  const res=pick(15), T=rBuild(rPrev,res), off=Math.floor((rnd()-.5)*60);
+  const res=pick(15), T=rBuild(rPrev,res), off=Math.floor((rnd()-.5)*60); window.dispatchEvent(new CustomEvent('rl:spin',{detail:{res}}));
   rTrack.style.transition='none'; rTrack.style.transform=rX(RL_C,0); void rTrack.offsetWidth;
   rTrack.style.transition='transform 5s cubic-bezier(.12,.6,.1,1)'; rTrack.style.transform=rX(T,off);
   setTimeout(()=>{
@@ -1212,7 +1246,11 @@ const GAMES=[
  {g:'hilo',n:'Hi-Lo',s:'Higher or lower',i:'🃏',c:'cards mult',bg:'#e11d2e,#1d4ed8'},
  {g:'rps',n:'Rock Paper Scissors',s:'1.85× payout',i:'✊',c:'instant',bg:'#14532d,#050a1a'},
  {g:'plinko',n:'Plinko',s:'Up to 5.6×',i:'🔻',c:'mult instant',bg:'#9d174d,#1a0a10'},
- {g:'chicken',n:'Chicken Road',s:'Cross the road',i:'🐔',c:'mult',bg:'#e11d2e,#0b1630'}];
+ {g:'chicken',n:'Chicken Road',s:'Cross the road',i:'🐔',c:'mult',bg:'#e11d2e,#0b1630'},
+ {g:'wheel',n:'Wheel of Fortune',s:'Up to 5×',i:'🎪',c:'instant',bg:'#7c3aed,#ec4899'},
+ {g:'keno',n:'Keno',s:'Up to 150×',i:'🔢',c:'mult instant',bg:'#0e7490,#1e1b4b'},
+ {g:'baccarat',n:'Baccarat',s:'Player, Banker or Tie',i:'🎴',c:'cards',bg:'#047857,#052e16'},
+ {g:'poker',n:'Video Poker',s:'Royal flush 800×',i:'♠️',c:'cards mult',bg:'#be123c,#1e1b4b'}];
 const lobCat={v:'all',q:''}, tbl=$('.table');
 GAMES.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='gcard';b.dataset.g=x.g;b.dataset.c=x.c;b.dataset.n=x.n.toLowerCase();
   b.style.setProperty('--g','linear-gradient(160deg,'+x.bg+')');
@@ -1819,6 +1857,230 @@ if(fb){
     store.current=k; persist(); showGame();
   });
 }else showLogin();
+
+/* ================= EXTRA GAMES + PHYSICS + PROGRESSION ================= */
+const mkEl=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=pick(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'], SUITS=['♠','♥','♦','♣'];
+const xDeck=()=>shuffle(Array.from({length:52},(_,i)=>({r:i%13,s:(i/13)|0})));
+function xCard(c,faceDown){
+  const e=mkEl('div','card xc'+((c.s===1||c.s===2)?' red':'')+(faceDown?' down':''));
+  if(!faceDown){const a=mkEl('span','',RANKS[c.r]), b=mkEl('span','cs',SUITS[c.s]), d=mkEl('span','cb',SUITS[c.s]); e.append(a,b,d);}
+  return e;
+}
+
+/* ---------- PLINKO: bouncing ball (result still decided by the same 8 coin tosses) ---------- */
+(function(){
+  const go=$('#plGo'); let flash=[];
+  function drawFrame(ball,trail,k){
+    plDraw(null,k);
+    flash=flash.filter(f=>performance.now()-f.t<420);
+    flash.forEach(f=>{const a=1-(performance.now()-f.t)/420; plx.beginPath(); plx.arc(f.x,f.y,3.4+10*(1-a),0,7); plx.strokeStyle='rgba(255,210,63,'+a+')'; plx.lineWidth=2; plx.stroke();
+      plx.beginPath(); plx.arc(f.x,f.y,4.5,0,7); plx.fillStyle='rgba(255,255,255,'+a+')'; plx.fill();});
+    trail.forEach((p,i)=>{plx.beginPath(); plx.arc(p[0],p[1],6*(i/trail.length),0,7); plx.fillStyle='rgba(255,79,163,'+(i/trail.length*.45)+')'; plx.fill();});
+    if(ball){const g=plx.createRadialGradient(ball[0]-2,ball[1]-3,1,ball[0],ball[1],9); g.addColorStop(0,'#fff'); g.addColorStop(.5,'#ffd23f'); g.addColorStop(1,'#ff4d6d');
+      plx.shadowColor='#ff7ab8'; plx.shadowBlur=18; plx.fillStyle=g; plx.beginPath(); plx.arc(ball[0],ball[1],8,0,7); plx.fill(); plx.shadowBlur=0;}
+  }
+  go.parentElement.addEventListener('click',e=>{
+    if(!e.target.closest('#plGo')) return; e.stopPropagation(); e.preventDefault();
+    if(busy) return; const bet=takeBet(plMsg); if(bet===null) return;
+    const st=[]; let k=0; for(let i=0;i<8;i++){const r=rnd()<.5?1:0; st.push(r); k+=r;}
+    setBusy(true); go.disabled=true; plMsg.className='msg'; plMsg.textContent='Dropping…'; plEls.forEach(d=>d.classList.remove('on'));
+    const pts=[[PL_CX+(rnd()-.5)*6,4]]; let j=0;
+    for(let i=0;i<=8;i++){ if(i>0) j+=st[i-1]; const [x,y]=plXY(i,j); pts.push([x,i<8?y-9:y-4]); }
+    const SEG=300, t0=performance.now(), trail=[]; flash=[];
+    (function fr(now){
+      const el=now-t0, n=pts.length-1, sg=Math.min(Math.floor(el/SEG),n-1), t=Math.min(1,(el-sg*SEG)/SEG), A=pts[sg], B=pts[sg+1];
+      if(el>=SEG*n){
+        drawFrame(pts[n],trail,k); plEls.forEach((d,i)=>d.classList.toggle('on',i===k));
+        const m=PLM[k], back=Math.floor(bet*m); $('#plRes').textContent=m+'×';
+        payout(back,bet,'Plinko',plMsg,'Landed on '+m+'×. '+(back>bet?'You won +'+fmt(back-bet):back===bet?'Bet returned.':'You lost −'+fmt(bet-back)));
+        setBusy(false); go.disabled=false; return;
+      }
+      const hop=sg===0?0:15*Math.sin(Math.PI*t), x=A[0]+(B[0]-A[0])*(t*t*(3-2*t)), y=A[1]+(B[1]-A[1])*t*t-hop;
+      if(t<.04&&sg>0&&!flash.some(f=>f.s===sg)) flash.push({x:A[0],y:A[1]+9,t:performance.now(),s:sg});
+      trail.push([x,y]); if(trail.length>16) trail.shift();
+      drawFrame([x,y],trail,-1); requestAnimationFrame(fr);
+    })(performance.now());
+  },true);
+})();
+
+/* ---------- ROULETTE: 3D wheel that spins with the roll ---------- */
+(function(){
+  const cv=$('#rwCv'); if(!cv) return; const c=cv.getContext('2d'), N=15, S=Math.PI*2/N, CX=150, CY=150;
+  const colr=n=>n===0?'#16a34a':(n%2?'#dc2626':'#1f2937');
+  let wa=0, last=performance.now(), spin=null, rest=0;
+  function draw(ball){
+    c.clearRect(0,0,300,300);
+    const rim=c.createRadialGradient(CX,CY,100,CX,CY,148); rim.addColorStop(0,'#7a4b12'); rim.addColorStop(.6,'#c98a2b'); rim.addColorStop(1,'#4a2a08');
+    c.fillStyle=rim; c.beginPath(); c.arc(CX,CY,148,0,7); c.fill();
+    for(let i=0;i<N;i++){
+      const a0=wa+i*S-Math.PI/2, a1=a0+S;
+      c.beginPath(); c.moveTo(CX,CY); c.arc(CX,CY,128,a0,a1); c.closePath(); c.fillStyle=colr(i); c.fill(); c.strokeStyle='#e8c066'; c.lineWidth=1.5; c.stroke();
+      c.save(); c.translate(CX,CY); c.rotate(a0+S/2); c.fillStyle='#fff'; c.font='700 15px Inter,sans-serif'; c.textAlign='center'; c.fillText(i===4||i===14?'☘':String(i),100,5); c.restore();
+    }
+    const hub=c.createRadialGradient(CX-8,CY-8,2,CX,CY,60); hub.addColorStop(0,'#fff6c2'); hub.addColorStop(.4,'#e0a526'); hub.addColorStop(1,'#6b3f06');
+    c.fillStyle=hub; c.beginPath(); c.arc(CX,CY,58,0,7); c.fill(); c.strokeStyle='#ffe9a0'; c.lineWidth=3; c.stroke();
+    c.fillStyle='#4a2a08'; c.fillRect(CX-3,CY-50,6,100); c.fillRect(CX-50,CY-3,100,6);
+    c.beginPath(); c.arc(CX,CY,12,0,7); c.fillStyle='#ffd23f'; c.fill();
+    if(ball){const g=c.createRadialGradient(ball[0]-2,ball[1]-2,1,ball[0],ball[1],8); g.addColorStop(0,'#fff'); g.addColorStop(1,'#cbd5e1'); c.shadowColor='#fff'; c.shadowBlur=14; c.fillStyle=g; c.beginPath(); c.arc(ball[0],ball[1],7,0,7); c.fill(); c.shadowBlur=0;}
+  }
+  const pocketA=(i,w)=>w+(i+.5)*S-Math.PI/2;
+  function loop(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    if(cv.offsetParent!==null){
+      wa+=dt*.6;
+      if(spin){
+        const p=Math.min(1,(now-spin.t0)/spin.d), e=1-Math.pow(1-p,3), wEnd=wa+(1-p)*spin.d/1000*.6, aEnd=pocketA(spin.res,wEnd);
+        const ang=aEnd+(1-e)*Math.PI*2*7, rad=p<.7?118:118-14*Math.min(1,(p-.7)/.3)+(p>.9?Math.sin((p-.9)*60)*3*(1-p)*10:0);
+        draw([CX+Math.cos(ang)*rad,CY+Math.sin(ang)*rad]);
+        if(p>=1){rest=spin.res; spin=null;}
+      }else{const a=pocketA(rest,wa); draw([CX+Math.cos(a)*104,CY+Math.sin(a)*104]);}
+    }
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('rl:spin',e=>{spin={res:e.detail.res,t0:performance.now(),d:5000};});
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- WHEEL OF FORTUNE ---------- */
+(function(){
+  const M=[0,1.2,0,1.5,0,2,0,1.2,0,1.5,0,3,0,1.2,0,1.5,0,2,0,1.2,0,1.5,0,5], N=M.length, S=360/N;
+  const cv=$('#wfCv'), c=cv.getContext('2d'), msg=$('#wfMsg'), go=$('#wfGo'); let rot=0;
+  const col=m=>m===0?'#2b1b3d':m>=5?'#ef233c':m>=3?'#ff8a00':m>=2?'#f2c200':m>=1.5?'#22c55e':'#3b82f6';
+  c.translate(160,160);
+  for(let i=0;i<N;i++){
+    const a0=(i*S-90)*Math.PI/180, a1=((i+1)*S-90)*Math.PI/180;
+    c.beginPath(); c.moveTo(0,0); c.arc(0,0,150,a0,a1); c.closePath(); c.fillStyle=col(M[i]); c.fill(); c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=1.5; c.stroke();
+    c.save(); c.rotate((i+.5)*S*Math.PI/180); c.fillStyle=M[i]?'#fff':'#8d7aa8'; c.font='800 15px Inter,sans-serif'; c.textAlign='center'; c.fillText(M[i]?M[i]+'×':'✕',0,-118); c.restore();
+  }
+  const hub=c.createRadialGradient(-6,-6,2,0,0,34); hub.addColorStop(0,'#fff'); hub.addColorStop(1,'#d946ef'); c.fillStyle=hub; c.beginPath(); c.arc(0,0,30,0,7); c.fill(); c.lineWidth=4; c.strokeStyle='#fff'; c.stroke();
+  go.addEventListener('click',()=>{
+    if(busy) return; const bet=takeBet(msg); if(bet===null) return;
+    const k=pick(N); setBusy(true); go.disabled=true; msg.className='msg'; msg.textContent='Spinning…';
+    const target=-(k+.5)*S+(rnd()-.5)*S*.7; rot=Math.ceil(rot/360)*360+360*6+((target%360)+360)%360-360*0;
+    cv.style.transition='transform 4.8s cubic-bezier(.12,.7,.1,1)'; cv.style.transform='rotate('+rot+'deg)';
+    setTimeout(()=>{
+      const m=M[k], back=Math.floor(bet*m);
+      payout(back,bet,'Wheel of Fortune',msg,m===0?'Landed on ✕. You lost −'+fmt(bet):'Landed on '+m+'×. You won +'+fmt(back-bet));
+      setBusy(false); go.disabled=false;
+    },5000);
+  });
+})();
+
+/* ---------- KENO (pick 5 of 40, 10 drawn) ---------- */
+(function(){
+  const KP={2:1.5,3:4,4:18,5:150}, grid=$('#kGrid'), msg=$('#kMsg'), go=$('#kGo'), sel=new Set(), cells=[];
+  for(let i=1;i<=40;i++){const b=mkEl('button','kb',String(i)); b.type='button'; b.onclick=()=>{if(busy) return; if(sel.has(i)) sel.delete(i); else if(sel.size<5) sel.add(i); sync();}; cells.push(b); grid.append(b);}
+  const pay=$('#kPay'); Object.entries(KP).forEach(([h,m])=>{const d=mkEl('div','kp'); d.append(mkEl('b','',h+' hits'),mkEl('span','',m+'×')); pay.append(d);});
+  function sync(){cells.forEach((b,i)=>{b.classList.toggle('on',sel.has(i+1)); b.classList.remove('hit','miss');}); $('#kCount').textContent=sel.size+' / 5 picked';}
+  $('#kQuick').onclick=()=>{if(busy) return; sel.clear(); while(sel.size<5) sel.add(1+pick(40)); sync();};
+  $('#kClear').onclick=()=>{if(busy) return; sel.clear(); sync();};
+  go.addEventListener('click',async()=>{
+    if(busy) return; if(sel.size!==5){msg.className='msg lose'; msg.textContent='Pick exactly 5 numbers.'; return;}
+    const bet=takeBet(msg); if(bet===null) return; setBusy(true); go.disabled=true; sync(); msg.className='msg'; msg.textContent='Drawing…';
+    const drawn=shuffle(Array.from({length:40},(_,i)=>i+1)).slice(0,10); let hits=0;
+    for(const n of drawn){await sleep(260); const b=cells[n-1]; if(sel.has(n)){hits++; b.classList.add('hit');} else b.classList.add('drawn'); }
+    const m=KP[hits]||0, back=Math.floor(bet*m);
+    payout(back,bet,'Keno',msg,hits+' hit'+(hits===1?'':'s')+'. '+(back>bet?'You won +'+fmt(back-bet):back===bet?'Bet returned.':'You lost −'+fmt(bet-back)));
+    setBusy(false); go.disabled=false;
+  });
+  sync();
+})();
+
+/* ---------- BACCARAT ---------- */
+(function(){
+  const msg=$('#bcMsg'), go=$('#bcDeal'), pC=$('#bcP'), bC=$('#bcB'); let side=0;
+  const val=c=>{const v=c.r+2; return v===14?1:v>=10?0:v;}, tot=h=>h.reduce((a,c)=>a+val(c),0)%10;
+  $('#bcSides').addEventListener('click',e=>{const b=e.target.closest('[data-s]'); if(!b||busy) return; side=+b.dataset.s; $$('#bcSides .btn').forEach(x=>x.classList.toggle('on',x===b));});
+  go.addEventListener('click',async()=>{
+    if(busy) return; const bet=takeBet(msg); if(bet===null) return; setBusy(true); go.disabled=true; msg.className='msg'; msg.textContent='Dealing…';
+    pC.replaceChildren(); bC.replaceChildren(); $('#bcPT').textContent=''; $('#bcBT').textContent='';
+    const d=xDeck(), P=[d.pop(),d.pop()], B=[d.pop(),d.pop()]; let p3=null;
+    const order=[[P[0],pC],[B[0],bC],[P[1],pC],[B[1],bC]];
+    const nat=tot(P)>=8||tot(B)>=8;
+    if(!nat){
+      if(tot(P)<=5){p3=d.pop(); P.push(p3); order.push([p3,pC]);}
+      const bt=tot(B); let draw=false;
+      if(p3===null) draw=bt<=5; else {const v=val(p3); draw=bt<=2||(bt===3&&v!==8)||(bt===4&&v>=2&&v<=7)||(bt===5&&v>=4&&v<=7)||(bt===6&&(v===6||v===7));}
+      if(draw){const x=d.pop(); B.push(x); order.push([x,bC]);}
+    }
+    const shown={P:[],B:[]};
+    for(const [c,el] of order){await sleep(480); el.append(xCard(c)); (el===pC?shown.P:shown.B).push(c); $('#bcPT').textContent=tot(shown.P); $('#bcBT').textContent=tot(shown.B);}
+    const tp=tot(P), tb=tot(B), w=tp>tb?0:tb>tp?1:2; let back=0;
+    if(w===2){back=side===2?bet*9:bet;} else if(side===w){back=side===0?bet*2:Math.floor(bet*1.95);}
+    const name=['Player','Banker','Tie'][w];
+    payout(back,bet,'Baccarat',msg,name+' wins ('+tp+' vs '+tb+'). '+(back>bet?'You won +'+fmt(back-bet):back===bet?'Bet returned.':'You lost −'+fmt(bet-back)));
+    setBusy(false); go.disabled=false;
+  });
+})();
+
+/* ---------- VIDEO POKER (Jacks or Better) ---------- */
+(function(){
+  const msg=$('#vpMsg'), go=$('#vpGo'), box=$('#vpCards'), PT=[['Royal flush',800],['Straight flush',50],['Four of a kind',25],['Full house',7],['Flush',5],['Straight',4],['Three of a kind',3],['Two pair',2],['Jacks or better',1]];
+  const pt=$('#vpPay'); PT.forEach(([n,m])=>{const d=mkEl('div','kp'); d.dataset.n=n; d.append(mkEl('span','',n),mkEl('b','',m+'×')); pt.append(d);});
+  let st=null;
+  function evalH(h){
+    const rs=h.map(c=>c.r).sort((a,b)=>a-b), fl=h.every(c=>c.s===h[0].s), cnt={}; rs.forEach(r=>cnt[r]=(cnt[r]||0)+1);
+    const cv=Object.values(cnt).sort((a,b)=>b-a), uniq=new Set(rs).size===5;
+    const str=uniq&&(rs[4]-rs[0]===4||rs.join()==='0,1,2,3,12');
+    if(str&&fl&&rs[0]===8) return 'Royal flush'; if(str&&fl) return 'Straight flush'; if(cv[0]===4) return 'Four of a kind';
+    if(cv[0]===3&&cv[1]===2) return 'Full house'; if(fl) return 'Flush'; if(str) return 'Straight'; if(cv[0]===3) return 'Three of a kind';
+    if(cv[0]===2&&cv[1]===2) return 'Two pair'; if(cv[0]===2&&Object.keys(cnt).some(r=>cnt[r]===2&&+r>=9)) return 'Jacks or better'; return null;
+  }
+  function render(){
+    box.replaceChildren(); st.h.forEach((c,i)=>{const w=mkEl('div','vpc'+(st.held[i]?' held':'')); w.append(xCard(c),mkEl('em','',st.held[i]?'HOLD':'')); w.onclick=()=>{if(!st.draw) return; st.held[i]=!st.held[i]; render();}; box.append(w);});
+  }
+  go.addEventListener('click',()=>{
+    if(!st||!st.draw){
+      if(busy) return; const bet=takeBet(msg); if(bet===null) return; setBusy(true);
+      st={bet,d:xDeck(),held:[0,0,0,0,0],draw:true}; st.h=[st.d.pop(),st.d.pop(),st.d.pop(),st.d.pop(),st.d.pop()];
+      $$('#vpPay .kp').forEach(x=>x.classList.remove('on')); render(); msg.className='msg'; msg.textContent='Tap the cards you want to hold, then draw.'; go.textContent='Draw';
+    }else{
+      st.draw=false; st.h=st.h.map((c,i)=>st.held[i]?c:st.d.pop()); render();
+      const r=evalH(st.h), m=r?PT.find(p=>p[0]===r)[1]:0, back=st.bet*m; $$('#vpPay .kp').forEach(x=>x.classList.toggle('on',x.dataset.n===r));
+      payout(back,st.bet,'Video Poker',msg,r?r+'. You won +'+fmt(back-st.bet):'No winning hand. You lost −'+fmt(st.bet)); setBusy(false); go.textContent='Deal';
+    }
+  });
+})();
+
+/* ---------- LEVELS, ACHIEVEMENTS, DAILY BONUS ---------- */
+(function(){
+  const lvlOf=w=>1+Math.floor(Math.sqrt(Math.max(0,w)/200000)), need=l=>200000*l*l;
+  const ACH=[
+    ['first','First win','Win a hand',(p,g,n)=>n>0],['g50','Regular','Play 50 hands',p=>(p.st&&p.st.g)>=50],['g500','Grinder','Play 500 hands',p=>(p.st&&p.st.g)>=500],
+    ['big','Big hit','Win 1M in one hand',(p,g,n)=>n>=1e6],['w10','High roller','Wager 10M in total',p=>(p.st&&p.st.w)>=1e7],
+    ['exp','Explorer','Play 6 different games',p=>p.st&&Object.keys(p.st.by||{}).length>=6],['l5','Level 5','Reach level 5',p=>lvlOf(p.st&&p.st.w)>=5],['l10','Level 10','Reach level 10',p=>lvlOf(p.st&&p.st.w)>=10]];
+  const menu=$('#walletMenu'), box=mkEl('div','wlvl');
+  box.innerHTML='<div class="wl-top"><b id="wlLvl">Level 1</b><span id="wlXp"></span></div><div class="wl-bar"><i id="wlFill"></i></div><div class="wl-btns"><button type="button" id="wlDaily" class="wl-b">🎁 Daily bonus</button><button type="button" id="wlAch" class="wl-b">🏆 Achievements</button></div>';
+  menu.prepend(box);
+  function upd(){
+    const p=me(); if(!p) return; const w=(p.st&&p.st.w)||0, l=lvlOf(w), lo=need(l-1), hi=need(l);
+    $('#wlLvl').textContent='Level '+l; $('#wlXp').textContent=fmt(w)+' / '+fmt(hi)+' wagered'; $('#wlFill').style.width=Math.min(100,(w-lo)/(hi-lo)*100)+'%';
+    const left=(p.daily||0)+864e5-Date.now(); $('#wlDaily').disabled=left>0; $('#wlDaily').textContent=left>0?'🎁 Back in '+Math.ceil(left/36e5)+'h':'🎁 Daily bonus';
+  }
+  function pop(t,s){const d=mkEl('div','achpop'); d.append(mkEl('b','',t),mkEl('span','',s)); document.body.append(d); setTimeout(()=>d.classList.add('out'),3200); setTimeout(()=>d.remove(),3700);}
+  function check(g,n){
+    const p=me(); if(!p) return; p.ach=p.ach||{}; let ch=false;
+    ACH.forEach(([id,name,desc,f])=>{if(!p.ach[id]&&f(p,g,n)){p.ach[id]=Date.now(); ch=true; pop('🏆 '+name,desc);}});
+    const l=lvlOf(p.st&&p.st.w); if((p.lvlSeen||1)<l){p.lvlSeen=l; ch=true; pop('⬆️ Level '+l,'Keep playing to unlock more.');} else if(!p.lvlSeen){p.lvlSeen=l;}
+    if(ch) persist(); upd();
+  }
+  {const _lh=logHand; logHand=function(g,n){const r=_lh.apply(this,arguments); try{check(g,n);}catch(e){} return r;};}
+  {const _rw=renderWallet; renderWallet=function(){const r=_rw.apply(this,arguments); try{upd();}catch(e){} return r;};}
+  $('#wlDaily').addEventListener('click',()=>{
+    const p=me(); if(!p||(p.daily||0)+864e5>Date.now()) return; const a=20000+lvlOf((p.st&&p.st.w)||0)*5000;
+    p.daily=Date.now(); p.balance+=a; p.wagerLeft=(p.wagerLeft||0)+a; persist(); renderWallet(1); logHand('Gift',a); showOk(a,'Daily bonus','+'+fmt(a)+' coins were added. Come back in 24 hours.');
+  });
+  $('#wlAch').addEventListener('click',()=>{
+    const p=me(), ov=mkEl('div','achov'), b=mkEl('div','achbox'); b.append(mkEl('h3','','Achievements'));
+    ACH.forEach(([id,name,desc])=>{const r=mkEl('div','achrow'+((p.ach&&p.ach[id])?' got':'')); r.append(mkEl('i','',(p.ach&&p.ach[id])?'🏆':'🔒'),mkEl('span','',''));
+      r.lastChild.append(mkEl('b','',name),mkEl('small','',desc)); b.append(r);});
+    const x=mkEl('button','btn primary','Close'); x.type='button'; x.onclick=()=>ov.remove(); b.append(x); ov.append(b); ov.onclick=e=>{if(e.target===ov) ov.remove();}; document.body.append(ov);
+  });
+  upd();
+})();
 })();
 </script>
 
@@ -2211,4 +2473,47 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:5
   if(bal&&!matchMedia('(prefers-reduced-motion:reduce)').matches) new MutationObserver(()=>{if(bal.classList.contains('up')) rain();}).observe(bal,{attributes:true,attributeFilter:['class']});
 })();
 </script>
+
+<style id="moreGamesCss">
+@keyframes achIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+/* roulette wheel */
+.rw-wrap{perspective:760px;display:flex;justify-content:center;height:210px;margin:4px 0 8px;overflow:hidden}
+#rwCv{width:300px;max-width:100%;height:300px;transform:rotateX(58deg) translateY(-18px);transform-origin:50% 40%;filter:drop-shadow(0 28px 20px rgba(0,0,0,.7)) drop-shadow(0 0 30px rgba(255,160,40,.25))}
+/* wheel of fortune */
+.wf-wrap{position:relative;width:min(320px,92%);margin:6px auto 12px}
+.wf-wrap canvas{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 0 0 8px #3b1c5e,0 0 0 11px #ffd23f,0 0 50px rgba(217,70,239,.55)}
+.wf-ptr{position:absolute;left:50%;top:-14px;width:0;height:0;transform:translateX(-50%);border-left:14px solid transparent;border-right:14px solid transparent;border-top:30px solid #ffd23f;filter:drop-shadow(0 3px 4px #000);z-index:2}
+/* keno */
+.kcount{text-align:center;font-weight:800;margin-bottom:8px;color:var(--soft)}
+.kgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;max-width:440px;margin:0 auto 12px}
+.kb{aspect-ratio:1;border-radius:10px;border:1px solid rgba(255,255,255,.2);cursor:pointer;font-weight:800;font-size:15px;background:linear-gradient(160deg,#243b6b,#14213f);color:#fff;box-shadow:0 4px 0 #0a1226;transition:transform .1s,background .15s}
+.kb:hover{transform:translateY(-2px)}
+.kb.on{background:linear-gradient(160deg,#ffd23f,#ff8a00);color:#3b1c00;box-shadow:0 4px 0 #8a4a00,0 0 14px rgba(255,170,40,.6)}
+.kb.drawn{background:linear-gradient(160deg,#6d28d9,#3b0d85);animation:jxPop .3s ease-out}
+.kb.hit{background:linear-gradient(160deg,#2ee59d,#0f7a4a);color:#fff;box-shadow:0 4px 0 #064e32,0 0 20px rgba(46,229,157,.9);animation:jxPop .4s ease-out}
+.kpay{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.kp{display:flex;gap:8px;align-items:center;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:13px}
+.kp b,.kp span:last-child{color:#ffd84d} .kpay.vp .kp.on{background:linear-gradient(90deg,#2ee59d,#12a86b);color:#fff;box-shadow:0 0 18px rgba(46,229,157,.7)} .kpay.vp .kp.on b{color:#fff}
+/* cards (baccarat / poker) */
+.card.xc{position:relative;align-items:flex-start;font-size:20px;color:#111}
+.card.xc.red{color:#d11a3a}
+.card.xc .cs{font-size:26px;align-self:center}
+.card.xc .cb{align-self:flex-end;transform:rotate(180deg);font-size:14px}
+.vpcards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:112px;margin-bottom:10px}
+.vpc{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .15s}
+.vpc.held{transform:translateY(-10px)} .vpc em{font-style:normal;font-weight:800;font-size:11px;letter-spacing:.1em;color:#ffd23f;height:14px}
+.vpc.held .card{box-shadow:0 0 0 3px #ffd23f,0 0 22px rgba(255,210,63,.8)!important}
+/* levels + achievements */
+.wlvl{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:2px}
+.wl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px} .wl-top b{font-size:16px;color:#ffd84d} .wl-top span{font-size:11px;color:var(--muted)}
+.wl-bar{height:10px;border-radius:99px;background:rgba(0,0,0,.45);overflow:hidden;margin:7px 0 9px} .wl-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2ee59d,#ffd23f,#ff4fa3);transition:width .5s}
+.wl-btns{display:flex;gap:8px} .wl-b{flex:1;padding:8px 6px;border-radius:10px;border:0;cursor:pointer;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,#7c4dff,#d946ef)} .wl-b:disabled{opacity:.5;cursor:default;background:#3b2a5e}
+.achpop{position:fixed;left:50%;top:16px;z-index:300;transform:translateX(-50%);display:flex;flex-direction:column;padding:12px 20px;border-radius:16px;background:linear-gradient(135deg,#7c4dff,#d946ef);box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 30px rgba(217,70,239,.6);animation:achIn .4s ease-out;transition:opacity .4s}
+.achpop.out{opacity:0} .achpop span{font-size:13px;opacity:.9}
+.achov{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.achbox{width:min(380px,100%);max-height:90vh;overflow:auto;padding:20px;border-radius:20px;background:linear-gradient(160deg,#2f1440,#1b0b27);border:2px solid #d946ef88;display:flex;flex-direction:column;gap:8px}
+.achrow{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);opacity:.55} .achrow.got{opacity:1;background:linear-gradient(90deg,rgba(255,210,63,.22),rgba(255,255,255,.05))}
+.achrow i{font-style:normal;font-size:24px} .achrow span{display:flex;flex-direction:column;line-height:1.2} .achrow small{color:var(--muted)}
+@media(max-width:480px){.kgrid{gap:5px}.card.xc{width:54px;height:80px}}
+</style>
 </body></html>
