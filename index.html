@@ -2116,7 +2116,7 @@ function xCard(c,faceDown){
   const timer=mkEl('div','rl-timer'); timer.innerHTML='<div class="rl-trow"><b id="rlLbl">Connecting…</b><span id="rlRound"></span></div><div class="rl-tbar"><i id="rlBar"></i></div>';
   $('.rw-wrap').before(timer);
   const live=mkEl('div','rl-live'); $('#rBets').after(live);
-  btn.textContent='Place bet'; rMsg.textContent='Pick one or more colours, set your bet, then press Place bet before the timer ends. The wheel spins for everyone every 15 seconds.';
+  rMsg.textContent='Set your bet amount, then tap a colour to bet on it. Tap several colours if you like. The wheel spins for everyone every 15 seconds.';
   function drawLive(){
     live.replaceChildren();
     KEYS.forEach(k=>{
@@ -2128,6 +2128,7 @@ function xCard(c,faceDown){
       if(rows.length>6) col.append(mkEl('div','rl-more','+'+(rows.length-6)+' more'));
       live.append(col);
     });
+    rRefresh();
     if(rulesErr) live.append(mkEl('div','rl-err','Shared bets are blocked: publish the Firestore rules for rl_bets and rl_rounds.'));
   }
   function startRound(id){
@@ -2140,18 +2141,21 @@ function xCard(c,faceDown){
     if(!dbx||!uid||!me()) return;
     dbx.collection('rl_bets').doc(cur+'_'+uid).set({round:cur,uid:uid,name:me().name,red:myBets.red,black:myBets.black,green:myBets.green,lucky:myBets.lucky,ts:Date.now()}).catch(()=>{rulesErr=true; drawLive();});
   }
-  /* placing a bet (several colours at once, can be repeated until the timer ends) */
-  btn.parentElement.addEventListener('click',e=>{
-    if(!e.target.closest('#rSpin')) return; e.stopPropagation(); e.preventDefault();
-    const t=nowS(), id=Math.floor(t/CYCLE), ph=t%CYCLE, p=me(); if(!p) return;
-    if(id!==cur||ph>=BET-250){rMsg.className='msg lose'; rMsg.textContent='Betting is closed. Place your bet in the next round.'; return;}
-    const per=readBet(), n=rSel.size;
-    if(!n){rMsg.className='msg lose'; rMsg.textContent='Pick at least one colour.'; return;}
+  /* tap a colour = bet placed right away (tap again to add more, any number of colours) */
+  btn.parentElement.hidden=true;
+  rRefresh=function(){
+    $$('#rBets .rl-b').forEach(b=>{const v=myBets[b.dataset.b]||0; b.classList.toggle('on',v>0); b.querySelector('.rl-st').textContent=v>0?fmt(v):'0';});
+  };
+  $('#rBets').addEventListener('click',e=>{
+    const b=e.target.closest('[data-b]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+    const k=b.dataset.b, t=nowS(), id=Math.floor(t/CYCLE), ph=t%CYCLE, p=me(); if(!p) return;
+    if(id!==cur||ph>=BET-250){rMsg.className='msg lose'; rMsg.textContent='Betting is closed. Tap a colour in the next round.'; return;}
+    const per=readBet();
     if(isNaN(per)||per<1){rMsg.className='msg lose'; rMsg.textContent='Enter a valid bet, e.g. 50K or 2.5M.'; return;}
-    const total=per*n; if(total>p.balance){rMsg.className='msg lose'; rMsg.textContent='Not enough coins for '+n+' × '+fmt(per)+'.'; return;}
-    p.wagerLeft=Math.max(0,(p.wagerLeft||0)-total); const st=p.st=p.st||{w:0,g:0,big:0,bigG:'',by:{}}; st.w+=total; p.balance-=total;
-    rSel.forEach(k=>{myBets[k]+=per;}); p.rlPend={r:cur,b:Object.assign({},myBets)}; persist(); renderWallet(-1); writeBet(); drawLive();
-    rMsg.className='msg'; rMsg.textContent='Bet placed: '+[...rSel].map(k=>fmt(per)+' on '+NAMES[k]).join(', ')+'. Good luck!';
+    if(per>p.balance){rMsg.className='msg lose'; rMsg.textContent='Not enough coins for this bet.'; return;}
+    p.wagerLeft=Math.max(0,(p.wagerLeft||0)-per); const st=p.st=p.st||{w:0,g:0,big:0,bigG:'',by:{}}; st.w+=per; p.balance-=per;
+    myBets[k]+=per; p.rlPend={r:cur,b:Object.assign({},myBets)}; persist(); renderWallet(-1); writeBet(); drawLive();
+    rMsg.className='msg'; rMsg.textContent='Bet placed: '+fmt(per)+' on '+NAMES[k]+' (total '+fmt(myBets[k])+'). Tap again to add more or tap another colour.';
   },true);
   /* result: first client creates it, everybody reads the same number */
   async function getResult(id){
@@ -2201,7 +2205,7 @@ function xCard(c,faceDown){
     if(ph>=BET&&!closed.has(id)) closeRound(id);
     const bet=ph<BET; $('#rlLbl').textContent=bet?'Betting open · '+Math.ceil((BET-ph)/1000)+'s left':'Spinning…';
     $('#rlBar').style.width=(bet?(BET-ph)/BET:(CYCLE-ph)/(CYCLE-BET))*100+'%'; timer.classList.toggle('spin',!bet);
-    btn.disabled=!bet||ph>=BET-250; $('#rBets').classList.toggle('lock',false);
+    $('#rBets').classList.toggle('lock',!bet||ph>=BET-250);
   },200);
 })();
 })();
@@ -2642,6 +2646,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:5
 @media(max-width:480px){.kgrid{gap:5px}.card.xc{width:54px;height:80px}}
 </style>
 <style id="mpRoulette">
+.rl-bets.lock,#rBets.lock{opacity:.55}
 .rl-timer{margin:4px 0 8px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(46,229,157,.2),rgba(255,255,255,.05));border:1px solid rgba(46,229,157,.5)}
 .rl-timer.spin{background:linear-gradient(135deg,rgba(255,79,163,.25),rgba(255,255,255,.05));border-color:rgba(255,79,163,.6)}
 .rl-trow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px}.rl-trow span{font-size:12px;color:var(--muted)}
