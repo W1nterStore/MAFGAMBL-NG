@@ -1963,7 +1963,7 @@ function xCard(c,faceDown){
     }
     requestAnimationFrame(loop);
   }
-  window.addEventListener('rl:spin',e=>{spin={res:e.detail.res,t0:performance.now(),d:5000}; lab.className='rw-res'; lab.textContent='';});
+  window.addEventListener('rl:spin',e=>{spin={res:e.detail.res,t0:performance.now(),d:e.detail.d||5000}; lab.className='rw-res'; lab.textContent='';});
   requestAnimationFrame(loop);
 })();
 
@@ -2103,6 +2103,106 @@ function xCard(c,faceDown){
     const x=mkEl('button','btn primary','Close'); x.type='button'; x.onclick=()=>ov.remove(); b.append(x); ov.append(b); ov.onclick=e=>{if(e.target===ov) ov.remove();}; document.body.append(ov);
   });
   upd();
+})();
+
+/* ================= MULTIPLAYER ROULETTE: shared rounds every 15s (10s bets + 5s spin) ================= */
+(function(){
+  const CYCLE=15000, BET=10000, KEYS=['red','black','green','lucky'], NAMES={red:'Red',black:'Black',green:'Green',lucky:'Lucky ☘'};
+  const btn=$('#rSpin'); if(!btn||!rTrack) return;
+  let off=0, cur=-1, myBets={red:0,black:0,green:0,lucky:0}, liveRows=[], unsub=null, rulesErr=false; const closed=new Set(), settling=new Set();
+  const nowS=()=>Date.now()+off;
+  (async()=>{try{const t0=Date.now(), r=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}), d=r.headers.get('date'); if(d){off=new Date(d).getTime()+500-(t0+Date.now())/2; if(Math.abs(off)>6*3600e3) off=0;}}catch(e){off=0;}})();
+  /* UI */
+  const timer=mkEl('div','rl-timer'); timer.innerHTML='<div class="rl-trow"><b id="rlLbl">Connecting…</b><span id="rlRound"></span></div><div class="rl-tbar"><i id="rlBar"></i></div>';
+  $('.rw-wrap').before(timer);
+  const live=mkEl('div','rl-live'); $('#rBets').after(live);
+  btn.textContent='Place bet'; rMsg.textContent='Pick one or more colours, set your bet, then press Place bet before the timer ends. The wheel spins for everyone every 15 seconds.';
+  function drawLive(){
+    live.replaceChildren();
+    KEYS.forEach(k=>{
+      let rows=liveRows.filter(x=>x[k]>0).map(x=>({n:x.name||'Player',a:x[k],me:x.uid===uid}));
+      if(myBets[k]>0&&!rows.some(r=>r.me)) rows.push({n:me()?me().name:'You',a:myBets[k],me:true});
+      rows.sort((a,b)=>b.a-a.a); const tot=rows.reduce((s,r)=>s+r.a,0);
+      const col=mkEl('div','rl-col '+k), h=mkEl('div','rl-ch'); h.append(mkEl('b','',NAMES[k]),mkEl('span','',rows.length?rows.length+' · '+fmt(tot):'–')); col.append(h);
+      rows.slice(0,6).forEach(r=>{const li=mkEl('div','rl-pr'+(r.me?' me':'')); li.append(mkEl('span','',r.n+(r.me?' (you)':'')),mkEl('b','',fmt(r.a))); col.append(li);});
+      if(rows.length>6) col.append(mkEl('div','rl-more','+'+(rows.length-6)+' more'));
+      live.append(col);
+    });
+    if(rulesErr) live.append(mkEl('div','rl-err','Shared bets are blocked: publish the Firestore rules for rl_bets and rl_rounds.'));
+  }
+  function startRound(id){
+    cur=id; myBets={red:0,black:0,green:0,lucky:0}; liveRows=[]; if(unsub){try{unsub();}catch(e){} unsub=null;}
+    const p=me(); if(p&&p.rlPend&&p.rlPend.r===id) Object.assign(myBets,p.rlPend.b);
+    drawLive(); $('#rlRound').textContent='Round #'+(id%100000);
+    if(dbx){try{unsub=dbx.collection('rl_bets').where('round','==',id).onSnapshot(sn=>{rulesErr=false; liveRows=sn.docs.map(d=>d.data()); drawLive();},()=>{rulesErr=true; drawLive();});}catch(e){rulesErr=true;}}
+  }
+  function writeBet(){
+    if(!dbx||!uid||!me()) return;
+    dbx.collection('rl_bets').doc(cur+'_'+uid).set({round:cur,uid:uid,name:me().name,red:myBets.red,black:myBets.black,green:myBets.green,lucky:myBets.lucky,ts:Date.now()}).catch(()=>{rulesErr=true; drawLive();});
+  }
+  /* placing a bet (several colours at once, can be repeated until the timer ends) */
+  btn.parentElement.addEventListener('click',e=>{
+    if(!e.target.closest('#rSpin')) return; e.stopPropagation(); e.preventDefault();
+    const t=nowS(), id=Math.floor(t/CYCLE), ph=t%CYCLE, p=me(); if(!p) return;
+    if(id!==cur||ph>=BET-250){rMsg.className='msg lose'; rMsg.textContent='Betting is closed. Place your bet in the next round.'; return;}
+    const per=readBet(), n=rSel.size;
+    if(!n){rMsg.className='msg lose'; rMsg.textContent='Pick at least one colour.'; return;}
+    if(isNaN(per)||per<1){rMsg.className='msg lose'; rMsg.textContent='Enter a valid bet, e.g. 50K or 2.5M.'; return;}
+    const total=per*n; if(total>p.balance){rMsg.className='msg lose'; rMsg.textContent='Not enough coins for '+n+' × '+fmt(per)+'.'; return;}
+    p.wagerLeft=Math.max(0,(p.wagerLeft||0)-total); const st=p.st=p.st||{w:0,g:0,big:0,bigG:'',by:{}}; st.w+=total; p.balance-=total;
+    rSel.forEach(k=>{myBets[k]+=per;}); p.rlPend={r:cur,b:Object.assign({},myBets)}; persist(); renderWallet(-1); writeBet(); drawLive();
+    rMsg.className='msg'; rMsg.textContent='Bet placed: '+[...rSel].map(k=>fmt(per)+' on '+NAMES[k]).join(', ')+'. Good luck!';
+  },true);
+  /* result: first client creates it, everybody reads the same number */
+  async function getResult(id){
+    if(dbx){
+      const ref=dbx.collection('rl_rounds').doc(String(id));
+      try{return await dbx.runTransaction(async t=>{const s=await t.get(ref); if(s.exists) return s.data().res; const res=pick(15); t.set(ref,{res:res,ts:Date.now()}); return res;});}
+      catch(e){try{const s=await ref.get(); if(s.exists) return s.data().res;}catch(_){} rulesErr=true; drawLive();}
+    }
+    return null;
+  }
+  function runSpin(res,dur){
+    const T=rBuild(rPrev,res), o=Math.floor((rnd()-.5)*60);
+    rTrack.style.transition='none'; rTrack.style.transform=rX(RL_C,0); void rTrack.offsetWidth;
+    rTrack.style.transition='transform '+(dur/1000).toFixed(2)+'s cubic-bezier(.12,.6,.1,1)'; rTrack.style.transform=rX(T,o);
+    window.dispatchEvent(new CustomEvent('rl:spin',{detail:{res:res,d:dur}}));
+  }
+  function record(res){
+    rPrev=res; rLast.unshift(res); rLast.length=Math.min(rLast.length,100);
+    try{localStorage.setItem('maf-roulette-last',JSON.stringify(rLast));}catch(e){}
+    rHistRender(); rIdle(res);
+  }
+  function settle(id,res){
+    const p=me(), col=RL_COL(res), lucky=RL_LUCKY.has(res), tag=res+' ('+col+(lucky?', lucky':'')+')';
+    if(p&&p.rlPend&&p.rlPend.r===id){
+      const b=p.rlPend.b, total=b.red+b.black+b.green+b.lucky; let back=0;
+      if(col==='red') back+=b.red*2; if(col==='black') back+=b.black*2; if(col==='green') back+=b.green*14; if(lucky) back+=b.lucky*7;
+      p.rlPend=null; persist();
+      payout(back,total,'Roulette',rMsg,back>total?'Rolled '+tag+'. You won +'+fmt(back-total):back===total?'Rolled '+tag+'. Bet returned.':'Rolled '+tag+'. You lost −'+fmt(total-back));
+    }else{rMsg.className='msg'; rMsg.textContent='Rolled '+tag+'. Next round starts in a moment.';}
+  }
+  async function closeRound(id){
+    closed.add(id); settling.add(id);
+    const res=await getResult(id), r=res==null?pick(15):res, end=(id+1)*CYCLE, dur=end-nowS();
+    if(dur>1800){runSpin(r,dur); setTimeout(()=>{record(r); settle(id,r);},Math.max(0,end-nowS())+150);}
+    else{record(r); settle(id,r);}
+  }
+  async function recover(r){
+    settling.add(r); const p=me(); if(!p||!p.rlPend||p.rlPend.r!==r) return; let res=null;
+    if(dbx){try{const s=await dbx.collection('rl_rounds').doc(String(r)).get(); if(s.exists) res=s.data().res;}catch(e){}}
+    if(res==null){const b=p.rlPend.b, total=b.red+b.black+b.green+b.lucky; p.rlPend=null; p.balance+=total; persist(); renderWallet(1); rMsg.className='msg'; rMsg.textContent='A round ended while you were away. Your bet of '+fmt(total)+' was returned.'; return;}
+    record(res); settle(r,res);
+  }
+  setInterval(()=>{
+    const t=nowS(), id=Math.floor(t/CYCLE), ph=t%CYCLE;
+    if(id!==cur) startRound(id);
+    const p=me(); if(p&&p.rlPend&&p.rlPend.r<id&&!settling.has(p.rlPend.r)) recover(p.rlPend.r);
+    if(ph>=BET&&!closed.has(id)) closeRound(id);
+    const bet=ph<BET; $('#rlLbl').textContent=bet?'Betting open · '+Math.ceil((BET-ph)/1000)+'s left':'Spinning…';
+    $('#rlBar').style.width=(bet?(BET-ph)/BET:(CYCLE-ph)/(CYCLE-BET))*100+'%'; timer.classList.toggle('spin',!bet);
+    btn.disabled=!bet||ph>=BET-250; $('#rBets').classList.toggle('lock',false);
+  },200);
 })();
 })();
 </script>
@@ -2540,5 +2640,20 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:5
 .achrow{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);opacity:.55} .achrow.got{opacity:1;background:linear-gradient(90deg,rgba(255,210,63,.22),rgba(255,255,255,.05))}
 .achrow i{font-style:normal;font-size:24px} .achrow span{display:flex;flex-direction:column;line-height:1.2} .achrow small{color:var(--muted)}
 @media(max-width:480px){.kgrid{gap:5px}.card.xc{width:54px;height:80px}}
+</style>
+<style id="mpRoulette">
+.rl-timer{margin:4px 0 8px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(46,229,157,.2),rgba(255,255,255,.05));border:1px solid rgba(46,229,157,.5)}
+.rl-timer.spin{background:linear-gradient(135deg,rgba(255,79,163,.25),rgba(255,255,255,.05));border-color:rgba(255,79,163,.6)}
+.rl-trow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px}.rl-trow span{font-size:12px;color:var(--muted)}
+.rl-tbar{height:10px;border-radius:99px;background:rgba(0,0,0,.5);overflow:hidden;margin-top:8px}
+.rl-tbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#2ee59d,#ffd23f);transition:width .2s linear}
+.rl-timer.spin .rl-tbar i{background:linear-gradient(90deg,#ff4fa3,#7c4dff)}
+.rl-live{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.rl-col{border-radius:12px;padding:8px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);min-width:0}
+.rl-col.red{border-color:#d9263a} .rl-col.black{border-color:#5b6b8c} .rl-col.green{border-color:#15a34a} .rl-col.lucky{border-color:#e05fb0}
+.rl-ch{display:flex;justify-content:space-between;gap:6px;font-size:12px;margin-bottom:6px;color:var(--soft)} .rl-ch span{color:#ffd84d;font-weight:700}
+.rl-pr{display:flex;justify-content:space-between;gap:6px;font-size:12px;padding:2px 0;color:var(--soft)} .rl-pr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .rl-pr b{color:#fff} .rl-pr.me{color:#ffd84d}
+.rl-more{font-size:11px;color:var(--muted)} .rl-err{grid-column:1/-1;font-size:12px;color:#ff9a9a}
+@media(max-width:620px){.rl-live{grid-template-columns:repeat(2,1fr)}}
 </style>
 </body></html>
